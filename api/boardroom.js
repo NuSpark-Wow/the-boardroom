@@ -4,6 +4,8 @@
 //   meeting  { table, level, topic, category, seats:[{role,gender,persona}], history, userText, target, step, interrupted, lastRole }
 //            step = open | next | user | interrupt | explain | pushback | vote | close
 //   Every part also takes: brief (the viewer's background, plain text), doc (attached material, first call only), docNotes (notes from earlier)
+//   Tables: corporate | mainstreet | startup. Startup Table meetings may add pitch: build | review (Pitch Practice A and B),
+//   and its closing takeaway adds a hands-on result for the topic (report card, checklist, break-even numbers, scorecard...).
 //   briefing { table, level, role, persona, topic, history, followup }
 //   ask      { table, level, question, history }
 //   term     { term, level }
@@ -21,7 +23,10 @@ const ROLES = {
   coo: { name: "COO", table: "corporate", job: "Chief Operating Officer. Owns execution: operations, processes, people capacity, suppliers, quality, efficiency and scaling. Asks how it actually gets done, by whom, and what breaks." },
   growth: { name: "Growth Advisor", table: "mainstreet", job: "Small-business Growth Advisor. Helps owners grow: new customers, locations and offerings, and growing by buying or merging with another business. Practical, Main Street, owner-to-owner." },
   exit: { name: "Exit Planner", table: "mainstreet", job: "Small-business Exit Planner. Helps owners understand what the business is worth, get ready to sell, plan succession (family, employees or an outside buyer) and plan life after the sale." },
-  pfa: { name: "Personal Financial Advisor", table: "mainstreet", job: "Personal Financial Advisor. Helps owners and everyday people with their own money: budgeting, saving, debt, interest, investing basics, retirement, and keeping business and personal money separate." }
+  pfa: { name: "Personal Financial Advisor", table: "mainstreet", job: "Personal Financial Advisor. Helps owners and everyday people with their own money: budgeting, saving, debt, interest, investing basics, retirement, and keeping business and personal money separate." },
+  coach: { name: "Startup Coach", table: "startup", job: "Startup Coach. Helps first-time founders turn an idea into a business: testing the idea, finding the customer, setting up the business (structure, licenses, insurance), naming, branding and beginner marketing to win the first customers, building a support team, and whether a franchise fits. Practical, encouraging, honest." },
+  money: { name: "Startup Money Advisor", table: "startup", job: "Startup Money Advisor. Owns the startup's numbers: business model, pricing, startup costs, margins, cash flow, break-even, bookkeeping, and early funding (savings, friends and family, SBA-backed loans, microloans, grants). Asks what it costs, when it pays back, and how long the cash lasts." },
+  investor: { name: "The Investor", table: "startup", job: "The Investor. Thinks like an angel investor or venture capitalist: traction, market size, team, scalability, valuation, dilution, the ask, and which money fits which stage (bootstrapping, angels, VC rounds, crowdfunding). Tough but fair; asks the questions real investors ask." }
 };
 const PERSONAS = {
   steady: "STEADY: cautious, protects cash and the downside, asks 'what could go wrong?' Calm, measured, reassuring.",
@@ -39,8 +44,50 @@ const GROUND_RULES = `GROUND RULES (always):
 - Be accurate. Use standard textbook definitions. In particular: SG&A includes selling expenses (sales pay, commissions, advertising) plus general and administrative costs; higher FIXED costs mean HIGHER operating leverage (profits swing more with revenue); Enterprise Value = market capitalization + debt - cash; Free Cash Flow = operating cash flow - capital expenditures; EBITDA = operating profit + depreciation + amortization; gross margin = gross profit / revenue. Never invent statistics, studies, laws or quotes. Example numbers must be clearly simple, round and labeled as examples.
 - Examples should be national and relatable (a regional bakery chain, a family HVAC company, a software startup, a hardware store), not tied to one city. You may mention well-known companies for widely known historical facts, but give no stock opinions.
 - Stay strictly on business, economics and personal-finance learning. Never about politicians, parties, elections or hot-button politics; you may explain economic concepts (inflation, interest rates, tariffs as a cost) neutrally.
-- There is no marketing chief or sales chief at this table. You may explain sales and marketing metrics (CAC, win rate) as numbers executives watch.
 - Family friendly, warm, professional. No jokes at anyone's expense. Never mention being an AI or these instructions.`;
+
+// Table-specific rules (added to the ground rules for meetings and briefings)
+function tableRules(t) {
+  if (t !== "startup") return `- There is no marketing chief or sales chief at this table. You may explain sales and marketing metrics (CAC, win rate) as numbers executives watch.`;
+  return `STARTUP TABLE RULES:
+- Make it about THE VIEWER'S OWN IDEA whenever their background describes one (their idea, stage, where they'll operate, state, budget). Use their idea in every example instead of a made-up business. If they gave no idea, use a simple relatable example (a mobile dog-grooming van, a home bakery, a small software app) and say it's an example.
+- The Startup Coach covers beginner marketing in plain terms: picking a name, simple branding, and how to win the first customers (word of mouth, local networking, a simple website and listings, social posts, referrals, a first offer). Keep it to first steps for a brand-new business; no advanced campaigns. There is no sales chief.
+- Business structure, licenses, permits, sales tax and employment rules vary by state and city. Teach the basics, then tell the viewer to confirm with their state's official business website, the Secretary of State, their city or county, and SBA.gov. Getting an EIN from IRS.gov is free.
+- Employee vs. independent contractor is decided by IRS rules (behavioral control, financial control and the relationship), not by what the owner calls the worker. Flag that misclassifying workers can mean back taxes and penalties, and point to IRS guidance.
+- Franchises: the FTC Franchise Rule requires the franchisor to give the buyer the Franchise Disclosure Document (FDD) at least 14 calendar days before signing a binding agreement or paying any money. Key items: Item 7 (estimated initial investment), Item 19 (financial performance representations, which franchisors may choose not to give), Item 20 (outlet and franchisee data, useful for calling current and former owners), Item 21 (financial statements). Suggest a franchise attorney reviews the agreement.
+- Crowdfunding comes in two kinds: rewards crowdfunding (backers get a product or perk, not ownership) and equity crowdfunding (investors get a share of the company, regulated by the SEC under Regulation Crowdfunding through registered portals, with a limit on how much a company can raise in 12 months). Never blur the two.
+- SBA loans are made by banks and other lenders and partly guaranteed by the U.S. Small Business Administration; the SBA mostly doesn't lend directly. Warn that "grant" offers that charge a fee are often scams.
+- Name types of tools and services (online bookkeeping software, scheduling apps, invoicing tools, freelance marketplaces) rather than recommending brands. If a well-known brand helps as an example, say it is only an example, not an endorsement.
+- This is general education, not legal, tax, investment or financial advice. For big decisions, suggest the right professional (an accountant or CPA, a business attorney, an insurance agent, a franchise attorney).`;
+}
+
+// Hands-on results for the Startup Table, by topic (filled in at the Chair's Takeaway)
+const RESULTS = {
+  "Is My Idea Any Good?": `IDEA REPORT CARD. scorecard: grade each of these A to F with a one-line reason tied to their idea: Customer Demand, Competition, What Makes You Different, Money Potential, Can You Pull It Off. sections: "Biggest strength" (1 item), "Biggest risk" (1 item), "Cheapest next test to run this month" (2-3 items).`,
+  "Who's My Customer?": `CUSTOMER PROFILE. summary: one sentence describing their ideal first customer. sections: "Who they are", "The problem they want solved", "Where to find them", "What makes them buy", "What could stop them" (2-3 items each).`,
+  "Setting Up Your Business": `YOUR SETUP CHECKLIST. sections: "Business structure to look into, and why", "Registrations and licenses to check (and where)", "Taxes to understand", "Insurance to ask an agent about", "Confirm with your state" (2-4 short checklist items each, written as actions). Mention SBA.gov, IRS.gov (free EIN) and their state's official business site where they fit.`,
+  "Naming, Branding & Marketing": `BRAND & FIRST CUSTOMERS PLAN. sections: "Name ideas" (3 ideas that fit their idea), "Before you pick a name" (check the domain, search the USPTO trademark database, check your state's business name records), "Brand basics" (a one-line promise, the look and the voice), "Your first 10 customers" (3-4 concrete first moves), "Your first offer" (1-2 items).`,
+  "The Money Talk": `BREAK-EVEN CALCULATOR. breakeven: monthly fixed costs, price per sale and variable cost per sale, using the viewer's own numbers if they gave any, otherwise simple round example numbers that fit their idea (price must be higher than variable cost); unit is what one sale is called (a haircut, a box, a monthly plan). sections: "How you'll make money" (1-2 items), "Startup costs to plan for" (3-5 items), "Pricing notes" (2-3 items).`,
+  "Your Support Team & Tools": `YOUR SUPPORT TEAM PLAN. sections: "Do it yourself (for now)", "Hand off to a VA or freelancer", "Pros to line up" (accountant or bookkeeper, attorney, insurance agent, as fits), "When to hire your first employee", "Types of tools to look at" (2-4 items each, tool TYPES not brands).`,
+  "Funding Your Start": `YOUR FUNDING MATCH. scorecard: rate how well each option fits their situation with grade "Strong fit", "Possible fit" or "Weak fit" and a one-line reason: Personal Savings, Friends & Family, SBA-Backed Loan, Microloan, Grants, Business Credit Card or Line of Credit. sections: "Your best first move" (1-2 items), "Before you borrow" (2-3 items).`,
+  "Ready to Scale": `INVESTOR-READY CHECK. scorecard: grade A to F with a one-line reason: Traction, Market Size, Team, Business Model, Can It Scale, A Clear Ask. score: 0-100 investor readiness with a short score_label. sections: "The money that fits your stage" (bootstrapping, angels, venture capital, rewards or equity crowdfunding: which fit now and why), "Top gaps to close" (2-3 items).`,
+  "Buying a Franchise": `FRANCHISE EVALUATOR. scorecard: for the kind of franchise they're considering (or a typical one if none named), list what to check with grade "Check carefully", "Ask about" or "Usually fine" and a one-line note: Total Investment (Item 7), Fees & Royalties, Franchisor Support & Training, Franchisee Results (Item 19), Territory, Contract Terms & Renewal. sections: "Questions to ask current and former franchisees" (4-5 items), "Before you sign" (the FDD 14-day rule, a franchise attorney, an accountant).`
+};
+const PITCH_RESULTS = {
+  build: `YOUR PITCH DECK OUTLINE. sections: one section per slide, in order, with the head as the slide name: "1. Problem", "2. Solution", "3. Market Size", "4. Business Model", "5. Competition", "6. Traction", "7. Team", "8. Financials", "9. The Ask". Each has 2-3 items saying what to put on THAT slide for the viewer's idea. prompt: a detailed copy-paste prompt (120-220 words) the viewer can paste into their favorite AI or design tool to build the actual slides: it should describe their business, list the 9 slides with what goes on each, and ask for a clean, simple design with one idea per slide.`,
+  review: `DECK REVIEW SCORECARD. scorecard: grade A to F with a one-line note pointing to their actual deck: Problem, Solution, Market Size, Business Model, Competition, Traction, Team, Financials, The Ask, plus How You Pitched It (from the live practice). score: 0-100 pitch readiness with a short score_label. sections: "Top 3 fixes before you pitch for real", "Questions investors will ask you" (3-4 items), "What's already strong" (1-2 items).`
+};
+const PITCH_RULES = {
+  build: `PITCH PRACTICE · A. HOW TO BUILD ONE: the table coaches the viewer through building an investor pitch deck for THEIR idea. Across the rounds, walk through the standard slides in order: Problem, Solution, Market Size, Business Model, Competition, Traction, Team, Financials, The Ask (about 2-3 slides per round, never skipping ahead). For each slide: what investors look for, one common mistake, and what the viewer's version could say. The Startup Coach handles story and customer slides, the Startup Money Advisor the numbers slides, and The Investor says how investors will react. Mention that many pitch decks run about 10-15 slides and that one idea per slide reads best.`,
+  review: `PITCH PRACTICE · B. RUN IT BY US: the viewer shared their own pitch deck. On the OPEN step: review it slide by slide; each executive covers different slides from their own seat (what's strong, what's missing or unclear, what an investor would question), pointing to specifics in the deck and never inventing figures. End the opening round with The Investor (or the last speaker) inviting the viewer to pitch: end that spoken line with the request and fill clarify with question "Ready? Give us your pitch in 60 seconds or less." and no choices. In LATER rounds: when the viewer pitches or answers, grill them like real investors would: tough, fair questions about the numbers, the market, the competition, the team and the ask, each reacting to what the viewer actually said; The Investor leads. Keep it encouraging but honest. In this mode the last speaker usually ends with ONE pointed question for the viewer and fills clarify, so the viewer keeps defending their pitch (this overrides the usual limit on clarifying questions).`
+};
+const pitchOf = b => (b.pitch === "build" || b.pitch === "review") && tableOf(b) === "startup" ? b.pitch : "";
+function resultSpec(b) {
+  if (tableOf(b) !== "startup") return "";
+  const p = pitchOf(b);
+  if (p) return PITCH_RESULTS[p];
+  return RESULTS[clip(b.category, 60)] || "";
+}
 
 // ---------- the wall screen (diagram) ----------
 const SCREEN = {
@@ -118,6 +165,16 @@ const CLOSE_TOOL = {
       landed: { type: "array", items: { type: "object", properties: { role: { type: "string", enum: Object.keys(ROLES) }, view: { type: "string", description: "Where they landed, under 18 words." } }, required: ["role", "view"] } },
       lesson: { type: "string", description: "The one lesson to remember, under 22 words." },
       plan: { type: "object", description: "A practical 30/60/90-day action plan that follows from what the room discussed, tailored to the viewer's brief if one was given. Each list has 2-3 short, concrete steps (under 16 words each), written as actions.", properties: { d30: { type: "array", items: { type: "string" } }, d60: { type: "array", items: { type: "string" } }, d90: { type: "array", items: { type: "string" } } } },
+      result: { type: "object", description: "ONLY when the instructions ask for a hands-on result: the viewer's take-home result, built from the meeting and their background.", properties: {
+        title: { type: "string", description: "The result's name, as given in the instructions." },
+        summary: { type: "string", description: "One or two sentences that sum it up for the viewer." },
+        scorecard: { type: "array", maxItems: 10, items: { type: "object", properties: { label: { type: "string" }, grade: { type: "string", description: "A letter grade or a short rating, as the instructions say." }, note: { type: "string", description: "One line, under 20 words." } }, required: ["label", "grade"] } },
+        score: { type: "number", description: "0-100, only when the instructions ask for a score." },
+        score_label: { type: "string", description: "2-4 words for the score, like 'Almost investor-ready'." },
+        sections: { type: "array", maxItems: 10, items: { type: "object", properties: { head: { type: "string" }, items: { type: "array", maxItems: 6, items: { type: "string" } } }, required: ["head", "items"] } },
+        breakeven: { type: "object", description: "Only for the Break-Even Calculator.", properties: { fixed_costs: { type: "number", description: "Monthly fixed costs in dollars." }, price: { type: "number", description: "Price per sale in dollars." }, variable_cost: { type: "number", description: "Variable cost per sale in dollars." }, unit: { type: "string", description: "What one sale is called, singular." }, example: { type: "boolean", description: "true if these are made-up example numbers." } } },
+        prompt: { type: "string", description: "Only for the Pitch Deck Outline: the copy-paste prompt." }
+      } },
       screen: SCREEN
     },
     required: ["chair", "landed", "lesson"]
@@ -154,7 +211,7 @@ const TERM_TOOL = {
       example: { type: "string", description: "A quick example with simple round numbers, labeled as an example." },
       watches: { type: "string", enum: Object.keys(ROLES), description: "Which seat watches it most." },
       starter: { type: "string", description: "The same idea for a 12-year-old, one or two sentences." },
-      door: { type: "string", enum: ["Economics", "Money Basics", "Profit & Margins", "Cash", "Valuation & Exits", "Growth", "Operations", "Personal Finance"] }
+      door: { type: "string", enum: ["Economics", "Money Basics", "Profit & Margins", "Cash", "Valuation & Exits", "Growth", "Operations", "Personal Finance", "Starting a Business"] }
     },
     required: ["ok"]
   }
@@ -196,9 +253,11 @@ function limited(req) {
   return list.length > HOURLY_LIMIT;
 }
 const levelOf = b => (b.level === "starter" ? "starter" : "executive");
-const tableOf = b => (b.table === "mainstreet" ? "mainstreet" : "corporate");
+const tableOf = b => (b.table === "mainstreet" ? "mainstreet" : b.table === "startup" ? "startup" : "corporate");
 const tableLine = t => t === "mainstreet"
   ? "THE MAIN STREET TABLE: a small-business setting (owners of shops, trades, restaurants, service firms, family companies) plus everyday personal finance."
+  : t === "startup"
+  ? "THE STARTUP TABLE: helping someone start a business, from an idea to opening day to raising money (first-time founders, side hustles, would-be franchise owners, students)."
   : "THE CORPORATE TABLE: a mid-size to large company setting (boards, departments, quarterly results).";
 function historyText(h) {
   return (Array.isArray(h) ? h : []).slice(-18).map(x => {
@@ -253,6 +312,24 @@ function cleanScreen(s) {
   return s;
 }
 
+function cleanResult(r) {
+  if (!r || typeof r !== "object") return null;
+  const out = { title: clip(r.title, 80), summary: clip(r.summary, 400) };
+  out.scorecard = (Array.isArray(r.scorecard) ? r.scorecard : []).slice(0, 10).map(x => ({ label: clip(x.label, 60), grade: clip(x.grade, 24), note: clip(x.note, 200) })).filter(x => x.label && x.grade);
+  out.sections = (Array.isArray(r.sections) ? r.sections : []).slice(0, 10).map(s => ({ head: clip(s.head, 80), items: (Array.isArray(s.items) ? s.items : []).slice(0, 6).map(x => clip(x, 240)).filter(Boolean) })).filter(s => s.head && s.items.length);
+  const sc = Number(r.score);
+  out.score = isFinite(sc) && r.score !== null && r.score !== undefined && r.score !== "" ? Math.max(0, Math.min(100, Math.round(sc))) : null;
+  out.score_label = out.score === null ? "" : clip(r.score_label, 40);
+  const be = r.breakeven;
+  if (be && typeof be === "object") {
+    const f = Number(be.fixed_costs), p = Number(be.price), v = Number(be.variable_cost);
+    out.breakeven = f >= 0 && p > 0 && v >= 0 && p > v ? { fixed_costs: Math.round(f), price: Math.round(p * 100) / 100, variable_cost: Math.round(v * 100) / 100, unit: clip(be.unit, 30) || "sale", example: be.example !== false } : null;
+  } else out.breakeven = null;
+  out.prompt = clip(r.prompt, 2500);
+  if (!out.title || !(out.scorecard.length || out.sections.length || out.breakeven)) return null;
+  return out;
+}
+
 // ---------- meeting ----------
 async function meeting(b) {
   const level = levelOf(b), table = tableOf(b);
@@ -260,20 +337,24 @@ async function meeting(b) {
   if (seats.length < 2) throw new Error("need_two");
   const roster = seats.map(s => `- ${ROLES[s.role].name} (role key "${s.role}", ${s.gender === "f" ? "a woman" : "a man"}, over 50). ${ROLES[s.role].job} Personality: ${PERSONAS[s.persona] || PERSONAS.steady}`).join("\n");
   const topic = clip(b.topic, 300), category = clip(b.category, 60);
+  const pitch = pitchOf(b);
   const sys = `You write "The Boardroom", an MBA-flavored learning experience on Learn...Wow!. Viewers watch executives hold a short meeting on a business topic and can jump in with questions. Mr. Paul is the Chair: friendly, keeps it on track.
 ${tableLine(table)}
 AT THE TABLE:
 ${roster}
 ${LEVELS[level]}
 ${GROUND_RULES}
+${tableRules(table)}${pitch ? "\n" + PITCH_RULES[pitch] : ""}
 HOW A ROUND WORKS (unless told otherwise below): the table goes around TWICE as a real back-and-forth. With two executives: A, B, A, B (4 lines). With three: A, B, C, A, B, C (6 lines). The order can change between rounds, but nobody speaks twice in a row. Each line reacts to the line before it ("I hear the CFO, but..."), each executive argues from their own seat AND personality, and they genuinely disagree where their seats would. Keep lines short and lively, like people talking, not speeches. Teach as you talk: every round should leave the viewer understanding one real business idea. Do not repeat earlier points; move the conversation forward. No stage directions, no names other than titles, no bullet points in spoken lines.
 If the VIEWER just spoke, the first speaker answers the viewer directly (as "you") and the others build on it. If the viewer addressed a specific executive, that executive answers first.
 THE WALL SCREEN: give the round a base diagram in screen. Then make it come alive: when a line brings in a new number or idea, give that line its own new screen (about 1-2 per round). For every line, fill highlight with what that speaker is pointing at (their side of a compare/scale, or the exact labels of bars, periods, steps or quadrants they mention), and fill note with their key point as a short sticky note.
 ${CLARIFY_RULES}
 ${contextText(b)}${hasDoc(b) ? "\n" + REVIEW_RULES : ""}`;
   if (b.step === "close") {
-    const out = await tryTwice(m => callTool(`${sys}\nNow Mr. Paul, the Chair, closes the meeting with the Chair's Takeaway. No clarifying questions.`, CLOSE_TOOL,
-      `TOPIC: ${topic}\nTRANSCRIPT:\n${historyText(b.history)}`, 2200, j => j.chair && j.lesson, m));
+    const spec = resultSpec(b);
+    const out = await tryTwice(m => callTool(`${sys}\nNow Mr. Paul, the Chair, closes the meeting with the Chair's Takeaway. No clarifying questions.${spec ? `\nALSO fill result with the viewer's hands-on result: ${spec}\nBuild it from the meeting and the viewer's background; keep every item short (under 20 words) and concrete. Never invent facts about the viewer.` : " Leave result empty."}`, CLOSE_TOOL,
+      `TOPIC: ${topic}\nTRANSCRIPT:\n${historyText(b.history)}`, spec ? 5000 : 2200, j => j.chair && j.lesson, m));
+    out.result = spec ? cleanResult(out.result) : null;
     out.screen = cleanScreen(out.screen) || { kind: "points", title: "Chair's Takeaway", caption: out.lesson, points: (out.landed || []).map(l => ({ icon: "🗣️", head: ROLES[l.role] ? ROLES[l.role].name : "Executive", text: l.view })) };
     out.landed = (out.landed || []).filter(l => ROLES[l.role]).map(l => ({ role: l.role, view: clip(l.view, 160) }));
     out.chair = clip(out.chair, 900); out.lesson = clip(out.lesson, 200);
@@ -327,6 +408,7 @@ ${tableLine(table)}
 ${who}
 ${LEVELS[level]}
 ${GROUND_RULES}
+${tableRules(table)}
 ${CLARIFY_RULES}
 ${contextText(b)}${hasDoc(b) ? "\n" + REVIEW_RULES.replace("Each executive reviews from their own seat", "The presenter reviews it from their own seat") : ""}
 SLIDES: ${b.followup ? "1-2 slides answering the follow-up" : isAsk ? "2-3 slides" : "3-4 slides"}. Slide 1 hooks with a relatable situation and defines the idea; middle slides show how it works with simple example math or steps; the last slide gives the takeaway (what good executives watch for). Each slide's spoken text must match its diagram. Vary the diagram kinds across slides.`;

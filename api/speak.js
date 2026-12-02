@@ -1,7 +1,8 @@
 // The Boardroom voices — ElevenLabs text-to-speech with word timing (for the read-along caption)
 // Env: ELEVENLABS_API_KEY (required for real voices; without it the page uses the browser voice)
 // Optional voice swaps in Vercel: VOICE_CEO_M, VOICE_CEO_F, VOICE_CFO_M, VOICE_CFO_F, VOICE_COO_M, VOICE_COO_F,
-//   VOICE_GROWTH_M, VOICE_GROWTH_F, VOICE_EXIT_M, VOICE_EXIT_F, VOICE_PFA_M, VOICE_PFA_F, VOICE_CHAIR, ELEVENLABS_MODEL
+//   VOICE_GROWTH_M, VOICE_GROWTH_F, VOICE_EXIT_M, VOICE_EXIT_F, VOICE_PFA_M, VOICE_PFA_F,
+//   VOICE_COACH_M, VOICE_COACH_F, VOICE_MONEY_M, VOICE_MONEY_F, VOICE_INVESTOR_M, VOICE_INVESTOR_F, VOICE_CHAIR, ELEVENLABS_MODEL
 // Only the executives' own words are sent here. No visitor audio ever reaches this server.
 
 const env = k => process.env[k];
@@ -18,6 +19,13 @@ const VOICES = {
   "exit-f": env("VOICE_EXIT_F") || "rCuVrCHOUMY3OwyJBJym",     // Maryanne - clear, smooth
   "pfa-m": env("VOICE_PFA_M") || "HKFOb9iktHA85uKXydRT",       // Russ - deep, calm authority
   "pfa-f": env("VOICE_PFA_F") || "Nhs7eitvQWFTQBsf0yiT",       // Sarah - approachable
+  // Startup Table (its own voices; any of them can still be swapped with a Vercel setting)
+  "coach-m": env("VOICE_COACH_M") || "x8EpqJ1pKzP4vo35tTCm",       // David - clear, friendly explainer
+  "coach-f": env("VOICE_COACH_F") || "plP9aw1rizYgjFfuvLQ7",       // Heather Arrington - warm, expressive
+  "money-m": env("VOICE_MONEY_M") || "cjVigY5qzO86Huf0OWal",       // Eric - smooth, trustworthy
+  "money-f": env("VOICE_MONEY_F") || "XrExE9yKIg1WjnnlVkGX",       // Matilda - knowledgeable, professional
+  "investor-m": env("VOICE_INVESTOR_M") || "pNInz6obpgDQGcFmaJgB", // Adam - firm, direct
+  "investor-f": env("VOICE_INVESTOR_F") || "VUGQSU6BSEjkbudnJbOj", // Emily - confident corporate professional
   "chair": env("VOICE_CHAIR") || "x8EpqJ1pKzP4vo35tTCm"        // David - clear, friendly (Mr. Paul, the Chair)
 };
 // Each personality gets its own delivery: lower stability = more expressive.
