@@ -206,6 +206,12 @@ h1,h2,h3{margin:0}
 .gtools input{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-size:16px;padding:11px 14px}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .gcard{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 4px}
+.gtabs button{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.gtabs button.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,196,120,.18)}
+.gtabs b{display:block;font-size:15.5px}.gtabs small{color:var(--muted);font-size:13px}
+@media(max-width:560px){.gtabs{grid-template-columns:1fr}}
+.gelse{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}
 .gcard h4{margin:0 0 4px;font-size:17px;color:var(--gold)}
 .gcard .door{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
 .gcard p{margin:6px 0;font-size:14.5px;line-height:1.45}
@@ -551,6 +557,7 @@ h1,h2,h3{margin:0}
       <div id="glossWrap" class="hide">
         <div class="boxlab">🔎 Search for a term, like "EBITDA" or "compound interest"</div>
         <div class="gtools"><input id="gSearch" maxlength="80" autocomplete="off" aria-label="Search the glossary"><button class="go" id="gLook" type="button">Look it up</button></div>
+        <div class="gtabs" id="gTables"></div>
         <div class="cats" id="gDoors"></div>
         <div class="status" id="sGloss"></div>
         <div class="ggrid" id="gGrid"></div>
@@ -783,55 +790,148 @@ const GLOSS = [
   { t:"Diversification", d:"Spreading money across different investments so one bad result doesn't sink everything.", f:"", e:"", w:"pfa", s:"Don't put all your eggs in one basket.", door:"Personal Finance" },
   { t:"Index Fund", d:"A fund that holds all, or a sample, of the investments in a market index, like the S&P 500, usually with low fees.", f:"", e:"", w:"pfa", s:"One basket that holds little pieces of lots of companies.", door:"Personal Finance" },
   { t:"Net Worth", d:"What you own minus what you owe.", f:"Net worth = Assets − Liabilities", e:"Example: $300,000 of assets − $180,000 of debts = $120,000 net worth.", w:"pfa", s:"Add up everything you own, subtract what you owe.", door:"Personal Finance" },
+  // Main Street Table: running a small business
+  { t:"Sales Tax", d:"A tax you collect from customers on taxable sales and then send to the state (and sometimes the city or county). What's taxable and the rate depend on where you are; a few states have no statewide sales tax.", f:"Sales tax collected = Taxable sales × Tax rate", e:"Example: $10,000 of taxable sales × 6% = $600 to send to the state.", w:"growth", s:"Money you collect for the government when you make a sale.", door:"Taxes & Setup" },
+  { t:"Quarterly Estimated Taxes", d:"Tax payments self-employed people and many business owners make four times a year, because no employer is withholding taxes from their pay. The IRS generally expects them if you'll owe $1,000 or more for the year.", f:"", e:"", w:"pfa", s:"Paying your taxes a little at a time during the year, not all at once.", door:"Taxes & Setup" },
+  { t:"Cash vs. Accrual Accounting", d:"Cash accounting records money when it actually comes in or goes out. Accrual accounting records sales when you earn them and bills when you owe them, even if no money has moved yet.", f:"", e:"Example: you finish a job in March and get paid in April. Cash: April sale. Accrual: March sale.", w:"growth", s:"Two ways to decide when a sale or bill counts on your books.", door:"Taxes & Setup" },
+  { t:"Depreciation", d:"Spreading the cost of something that lasts for years, like a truck or an oven, over its useful life instead of counting it all at once. Tax rules sometimes allow faster write-offs.", f:"Yearly depreciation (simple) = (Cost − Leftover value) ÷ Years of use", e:"Example: a $30,000 truck worth $5,000 after 5 years = $5,000 of depreciation a year.", w:"exit", s:"Counting the cost of a big purchase a little each year it gets used.", door:"Taxes & Setup" },
+  { t:"Workers' Compensation Insurance", d:"Insurance that pays medical costs and lost wages when an employee gets hurt on the job. Nearly every state requires it once you have employees, but the rules vary by state.", f:"", e:"", w:"growth", s:"Insurance that helps workers who get hurt at work.", door:"Taxes & Setup" },
+  { t:"Owner's Draw", d:"Money a sole proprietor, partner or most LLC owners take out of the business for personal use. It isn't a salary and isn't a business expense. S-corporation owners who work in the business pay themselves a salary instead.", f:"", e:"", w:"pfa", s:"Taking money out of your own business to live on.", door:"Money & Profit" },
+  { t:"Gross Sales vs. Net Sales", d:"Gross sales are all your sales before anything comes off. Net sales are what's left after returns, refunds and discounts.", f:"Net sales = Gross sales − Returns − Refunds − Discounts", e:"Example: $50,000 gross − $3,000 of returns and discounts = $47,000 net sales.", w:"growth", s:"Everything you sold, versus what you really kept after returns.", door:"Money & Profit" },
+  { t:"Line of Credit", d:"A set amount a bank lets you borrow from whenever you need it, paying interest only on what you use. Many small businesses use one to cover slow months.", f:"", e:"Example: a $50,000 line where you borrow $10,000 for winter inventory and pay it back in spring.", w:"growth", s:"A money backup you can borrow from when you need it.", door:"Money & Profit" },
+  { t:"Personal Guarantee", d:"A promise by the owner to repay a business loan or lease personally if the business can't. Banks and landlords often ask for one from small businesses, even LLCs.", f:"", e:"", w:"exit", s:"Promising to pay with your own money if the business can't.", door:"Money & Profit" },
+  { t:"Merchant Fees (Card Processing Fees)", d:"The fees a business pays each time a customer pays by credit or debit card, usually a percentage of the sale plus a small flat fee. They often add up to roughly 2% to 3% of card sales.", f:"Fee ≈ Sale × Percentage + Flat fee per transaction", e:"Example: a $100 sale at 2.9% + $0.30 costs about $3.20 in fees.", w:"growth", s:"What it costs you each time someone pays with a card.", door:"Running the Shop" },
+  { t:"Point of Sale (POS) System", d:"The checkout setup a business uses to ring up sales and take payments. Most also track inventory, sales reports and customer info.", f:"", e:"", w:"growth", s:"Your checkout counter and cash register, often on a tablet.", door:"Running the Shop" },
+  { t:"Average Ticket (Average Sale)", d:"The average amount a customer spends each time they buy.", f:"Average ticket = Total sales ÷ Number of sales", e:"Example: $12,000 in sales ÷ 800 orders = $15 average ticket.", w:"growth", s:"How much a typical customer spends per visit.", door:"Running the Shop" },
+  { t:"Inventory Turnover", d:"How many times a business sells through and replaces its inventory in a year. Higher usually means less money sitting on shelves.", f:"Inventory turnover = Cost of goods sold ÷ Average inventory", e:"Example: $240,000 cost of goods sold ÷ $40,000 average inventory = 6 times a year.", w:"growth", s:"How fast the stuff on your shelves sells.", door:"Running the Shop" },
+  { t:"Shrinkage", d:"Inventory that disappears through theft, damage, spoilage or counting mistakes, so you have less stock than your records say.", f:"Shrinkage % = (Recorded inventory − Actual inventory) ÷ Recorded inventory × 100", e:"", w:"growth", s:"Stock that goes missing or gets ruined.", door:"Running the Shop" },
+  { t:"Seasonality", d:"Regular ups and downs in sales at certain times of year, like a busy summer for an ice cream shop or a slow January for a gift store.", f:"", e:"", w:"growth", s:"Busy seasons and slow seasons that come back every year.", door:"Running the Shop" },
+  { t:"Triple Net Lease (NNN)", d:"A commercial lease where the tenant pays rent plus the property's taxes, insurance and maintenance. Common for shops and restaurants, so the real monthly cost is higher than the base rent.", f:"Monthly cost = Base rent + Share of taxes + Insurance + Maintenance", e:"", w:"growth", s:"A store lease where you pay rent plus the building's extra bills.", door:"Running the Shop" },
+  { t:"Repeat Customer Rate", d:"The share of customers who come back and buy again. Repeat customers usually cost far less to keep than new ones cost to find.", f:"Repeat customer rate % = Customers who bought more than once ÷ Total customers × 100", e:"Example: 300 of 1,000 customers came back = 30%.", w:"growth", s:"How many customers come back for more.", door:"Growth" },
+  { t:"Upselling and Cross-Selling", d:"Upselling is offering a better or bigger version of what the customer is buying. Cross-selling is offering something that goes with it.", f:"", e:"Example: upsell a large coffee instead of a medium; cross-sell a muffin with it.", w:"growth", s:"Helping customers buy a little more, in a helpful way.", door:"Growth" },
+  { t:"Buy-Sell Agreement", d:"An agreement between business co-owners that spells out what happens to an owner's share if they leave, retire, become disabled or die, including who can buy it and at what price.", f:"", e:"", w:"exit", s:"A plan partners make ahead of time for when one of them leaves.", door:"Valuation & Exits" },
+  { t:"Key Person Insurance", d:"Life or disability insurance a business buys on an owner or employee the business depends on, so it gets money to keep going if that person can't work.", f:"", e:"", w:"exit", s:"Insurance that protects the business if a key person can't work anymore.", door:"Valuation & Exits" },
+  { t:"Traditional IRA vs. Roth IRA", d:"Two kinds of individual retirement accounts. Traditional IRA contributions may be tax-deductible now, with taxes paid when you withdraw. Roth IRA contributions are made after taxes, and qualified withdrawals in retirement are tax-free.", f:"", e:"", w:"pfa", s:"Pay taxes later (traditional) or pay taxes now (Roth).", door:"Personal Finance" },
+  { t:"SEP IRA and Solo 401(k)", d:"Retirement plans built for self-employed people and small-business owners. Both let owners save more each year than a regular IRA, with different rules on who can join and how much goes in.", f:"", e:"", w:"pfa", s:"Retirement savings accounts made for people who work for themselves.", door:"Personal Finance" },
+  { t:"Debt-to-Income Ratio (DTI)", d:"How much of your monthly income goes to debt payments. Lenders use it to decide how much more you can borrow.", f:"DTI % = Monthly debt payments ÷ Gross monthly income × 100", e:"Example: $1,800 of payments ÷ $6,000 income = 30%.", w:"pfa", s:"How much of what you earn goes to paying off debts.", door:"Personal Finance" },
   // Starting a Business (the Startup Table)
-  { t:"Value Proposition", d:"A clear promise of what customers get from you and why it's better for them than the other choices.", f:"", e:"Example: “Fresh dog food delivered weekly, made for your dog's size and age.”", w:"coach", s:"The one big reason someone should pick you.", door:"Starting a Business" },
-  { t:"Competitive Advantage", d:"Something you do better or differently than competitors that customers care about and that's hard to copy.", f:"", e:"Example: the only bakery in town open at 5 a.m. for early-shift workers.", w:"coach", s:"What makes customers choose you instead of the shop next door.", door:"Starting a Business" },
-  { t:"Target Market", d:"The specific group of customers most likely to buy what you sell, defined by things like age, location, needs or type of business.", f:"", e:"Example: busy parents within 10 miles who want after-school tutoring.", w:"coach", s:"The people you're really selling to, not everybody.", door:"Starting a Business" },
-  { t:"Customer Persona (Customer Profile)", d:"A short, realistic description of your ideal customer, built from research and conversations: who they are, what they need and how they buy.", f:"", e:"Example: “Maria, 38, runs a two-truck landscaping business and hates doing invoices at night.”", w:"coach", s:"A pretend person who stands for your best customers.", door:"Starting a Business" },
-  { t:"Minimum Viable Product (MVP)", d:"The simplest version of a product or service you can offer to test whether real customers will use it and pay for it.", f:"", e:"Example: before building an app, a founder takes meal-plan orders by text for a month.", w:"coach", s:"A simple first version to see if people want it.", door:"Starting a Business" },
-  { t:"Market Validation", d:"Evidence that real customers want what you plan to sell, like pre-orders, deposits, sign-ups or paying test customers, not just friends saying it's a great idea.", f:"", e:"Example: 25 neighbors pay a $20 deposit for a spring lawn-care package.", w:"coach", s:"Proof that people will actually pay, not just say they like it.", door:"Starting a Business" },
-  { t:"Business Model", d:"How a business makes money: who pays, what they pay for, how often, and what it costs to deliver.", f:"", e:"Example: a gym charges a monthly membership; a print shop charges per job.", w:"money", s:"Your plan for how money comes in.", door:"Starting a Business" },
-  { t:"Startup Costs", d:"One-time costs to get a business open, like equipment, deposits, licenses, first inventory, a website and grand-opening marketing.", f:"", e:"Example: a food truck might need the truck, kitchen gear, permits and a first week of food.", w:"money", s:"Everything you have to pay for before you open.", door:"Starting a Business" },
-  { t:"Fixed and Variable Costs", d:"Fixed costs stay about the same each month no matter how much you sell, like rent and insurance. Variable costs rise with each sale, like materials and shipping.", f:"Total costs = Fixed costs + (Variable cost per sale × Number of sales)", e:"Example: $2,000 rent is fixed; $4 of ingredients per pizza is variable.", w:"money", s:"Some bills stay the same every month; others grow when you sell more.", door:"Starting a Business" },
-  { t:"Markup vs. Margin", d:"Markup is profit as a percentage of your cost. Margin is profit as a percentage of the selling price. They're easy to mix up.", f:"Markup % = (Price − Cost) ÷ Cost × 100; Margin % = (Price − Cost) ÷ Price × 100", e:"Example: cost $60, price $100: markup is about 67%, margin is 40%.", w:"money", s:"Two ways to measure the same profit, one from the cost and one from the price.", door:"Starting a Business" },
-  { t:"Sole Proprietorship", d:"A business owned by one person with no separate legal entity. It's simple to start, but the owner is personally responsible for the business's debts, and profit is taxed on the owner's personal return.", f:"", e:"", w:"coach", s:"You and the business are the same in the eyes of the law.", door:"Starting a Business" },
-  { t:"LLC (Limited Liability Company)", d:"A business entity formed with the state that generally keeps the owners' personal assets separate from business debts. By default, profits pass through to the owners' personal tax returns, and an LLC can choose to be taxed as a corporation.", f:"", e:"", w:"coach", s:"A legal wrapper that helps protect your house and savings if the business owes money.", door:"Starting a Business" },
-  { t:"S Corporation (S-Corp)", d:"A tax choice, not a separate kind of business, that lets an eligible corporation or LLC pass profits through to the owners' personal returns. Owners who work in the business must pay themselves a reasonable salary.", f:"", e:"", w:"money", s:"A special tax setup some small businesses pick to handle taxes differently.", door:"Starting a Business" },
-  { t:"C Corporation", d:"A business that is taxed separately from its owners. Profits are taxed at the company level, and dividends paid to owners are taxed again. It's the usual structure for startups raising venture capital.", f:"", e:"", w:"investor", s:"A company that pays its own taxes, like the big companies do.", door:"Starting a Business" },
-  { t:"EIN (Employer Identification Number)", d:"A nine-digit federal tax ID number for a business, issued by the IRS. It's free to get on IRS.gov and is needed to hire employees, open many business bank accounts and file certain taxes.", f:"", e:"", w:"coach", s:"Like a Social Security number, but for your business.", door:"Starting a Business" },
-  { t:"Business License", d:"Permission from a city, county or state to operate a business. What you need depends on where you are and what you do.", f:"", e:"Example: a home bakery may need a city business license plus a state food permit.", w:"coach", s:"The okay from your town or state to run your business.", door:"Starting a Business" },
-  { t:"DBA (Doing Business As)", d:"A registered trade name that's different from the owner's legal name or the company's legal name. Also called an assumed name or fictitious name.", f:"", e:"Example: Jane Smith registers “Sunrise Pet Sitting” as her DBA.", w:"coach", s:"A nickname your business officially goes by.", door:"Starting a Business" },
-  { t:"Trademark", d:"Legal protection for a name, logo or slogan that identifies your brand. Registering with the U.S. Patent and Trademark Office (USPTO) gives nationwide federal protection.", f:"", e:"", w:"coach", s:"A way to stop others from using your business name or logo.", door:"Starting a Business" },
-  { t:"General Liability Insurance", d:"Business insurance that helps cover claims that your business caused injury to someone or damaged their property.", f:"", e:"Example: a customer slips on a wet floor in your shop.", w:"coach", s:"Insurance in case someone gets hurt or something gets broken because of your business.", door:"Starting a Business" },
-  { t:"Brand", d:"How customers recognize and feel about your business: your name, look, voice, promise and reputation.", f:"", e:"", w:"coach", s:"What people think of when they hear your business name.", door:"Starting a Business" },
-  { t:"Positioning", d:"The specific place you want your business to hold in customers' minds compared with competitors.", f:"", e:"Example: “the fastest plumber in town” versus “the most affordable plumber.”", w:"coach", s:"What you want to be known for.", door:"Starting a Business" },
-  { t:"Lead", d:"A potential customer who has shown interest, like filling out a form, calling or asking for a quote.", f:"", e:"", w:"coach", s:"Someone who might buy from you soon.", door:"Starting a Business" },
-  { t:"Conversion Rate", d:"The percentage of people who take the action you want, like buying, booking or signing up.", f:"Conversion rate % = Actions taken ÷ People who had the chance × 100", e:"Example: 20 bookings from 400 website visitors is a 5% conversion rate.", w:"coach", s:"Out of everyone who looked, how many said yes.", door:"Starting a Business" },
-  { t:"Virtual Assistant (VA)", d:"A remote, usually self-employed professional who handles tasks like email, scheduling, data entry, customer messages or social media for a business.", f:"", e:"", w:"coach", s:"A helper who works for you from somewhere else, online.", door:"Starting a Business" },
-  { t:"Independent Contractor", d:"A self-employed worker who controls how and when the work gets done. The IRS decides contractor or employee by looking at behavioral control, financial control and the relationship, not by what the owner calls the worker.", f:"", e:"", w:"coach", s:"Someone you hire for a job who runs their own business.", door:"Starting a Business" },
-  { t:"1099 vs. W-2", d:"A W-2 reports an employee's wages and the taxes withheld. A Form 1099-NEC reports payments to independent contractors (no taxes withheld) once yearly payments reach the IRS reporting threshold.", f:"", e:"", w:"money", s:"Two different tax forms: one for employees, one for freelancers.", door:"Starting a Business" },
-  { t:"Bookkeeper vs. CPA", d:"A bookkeeper records the day-to-day money: sales, bills and bank activity. A CPA (Certified Public Accountant) is a licensed accountant who can prepare taxes, review financial statements and give tax advice.", f:"", e:"", w:"money", s:"One keeps track of the money every week; the other is the tax expert.", door:"Starting a Business" },
-  { t:"Payroll", d:"The process of paying employees: figuring wages, withholding taxes, paying employer taxes and filing the required reports.", f:"", e:"", w:"money", s:"Everything involved in paying your workers correctly.", door:"Starting a Business" },
-  { t:"Bootstrapping", d:"Starting and growing a business with your own savings and the money the business earns, instead of outside investors.", f:"", e:"", w:"money", s:"Building your business with your own money, step by step.", door:"Starting a Business" },
-  { t:"SBA Loan", d:"A loan made by a bank or other lender and partly guaranteed by the U.S. Small Business Administration, which makes lenders more willing to lend to small businesses. The SBA mostly doesn't lend directly.", f:"", e:"", w:"money", s:"A bank loan the government helps back up, so it's easier to get.", door:"Starting a Business" },
-  { t:"Microloan", d:"A small loan for very small or new businesses. The SBA's Microloan program offers loans up to $50,000 through nonprofit lenders.", f:"", e:"", w:"money", s:"A small loan to help a small business get going.", door:"Starting a Business" },
-  { t:"Grant", d:"Money given to a business that doesn't have to be paid back. Grants for regular for-profit businesses are limited and competitive, and offers that charge a fee to get a grant are often scams.", f:"", e:"", w:"money", s:"Free money you don't pay back, but it's hard to get.", door:"Starting a Business" },
-  { t:"Traction", d:"Evidence that a business is working, like paying customers, growing sales, repeat buyers or signed contracts. Investors look for it first.", f:"", e:"Example: 300 paying subscribers, growing 15% a month.", w:"investor", s:"Proof your business is catching on.", door:"Starting a Business" },
-  { t:"Angel Investor", d:"A person who invests their own money in an early-stage business, usually in exchange for a share of ownership.", f:"", e:"", w:"investor", s:"A person who gives a new business money in return for owning a piece of it.", door:"Starting a Business" },
-  { t:"Venture Capital (VC)", d:"Investment firms that pool money from others and invest it in young companies they think can grow very big, very fast, in exchange for ownership.", f:"", e:"", w:"investor", s:"Big investment firms that fund startups that could grow huge.", door:"Starting a Business" },
-  { t:"Pre-Seed and Seed Round", d:"The earliest rounds of outside investment. Pre-seed money often helps build the first version; seed money helps find customers and prove the business works.", f:"", e:"", w:"investor", s:"The first money investors put into a brand-new company.", door:"Starting a Business" },
-  { t:"Series A, B and C", d:"Later rounds of investment, each usually larger. Series A helps grow a business that's working, Series B helps it expand, and Series C and later rounds fund bigger growth.", f:"", e:"", w:"investor", s:"Bigger rounds of investor money as a company grows up.", door:"Starting a Business" },
-  { t:"Pre-Money and Post-Money Valuation", d:"Pre-money valuation is what a company is worth just before new investment. Post-money adds the new money in.", f:"Post-money = Pre-money + Investment; Investor's ownership = Investment ÷ Post-money", e:"Example: $4 million pre-money + $1 million invested = $5 million post-money, so the investor owns 20%.", w:"investor", s:"What the company is worth before and after investors add their money.", door:"Starting a Business" },
-  { t:"Dilution", d:"When a company issues new shares, each existing owner's percentage of ownership gets smaller, even if the value of their share may grow.", f:"New ownership % = Old ownership % × (1 − New investor's %)", e:"Example: a founder owns 100%, sells 20% to an investor, and now owns 80%.", w:"investor", s:"Your slice of the pie gets smaller when new people get slices.", door:"Starting a Business" },
-  { t:"Cap Table", d:"Short for capitalization table: a list of who owns what in a company, including founders, investors and employee stock options.", f:"", e:"", w:"investor", s:"A chart of who owns which piece of the company.", door:"Starting a Business" },
-  { t:"SAFE (Simple Agreement for Future Equity)", d:"An agreement where an investor gives money now in exchange for ownership later, usually when the company raises a priced round. It often has a valuation cap or a discount, and it's not a loan.", f:"", e:"", w:"investor", s:"Investor money now, in exchange for a piece of the company later.", door:"Starting a Business" },
-  { t:"Rewards vs. Equity Crowdfunding", d:"Rewards crowdfunding raises money from many backers who get a product or perk, not ownership. Equity crowdfunding sells small ownership stakes to many investors and is regulated by the SEC under Regulation Crowdfunding through registered online portals.", f:"", e:"", w:"investor", s:"Lots of people chip in, either for a reward or for a tiny piece of the company.", door:"Starting a Business" },
-  { t:"Pitch Deck", d:"A short slide presentation that explains a business to investors: the problem, the solution, the market, the business model, traction, the team, the financials and how much money you're asking for. Many run about 10 to 15 slides.", f:"", e:"", w:"investor", s:"A slideshow that tells investors why your business is worth backing.", door:"Starting a Business" },
-  { t:"Franchisor and Franchisee", d:"The franchisor owns the brand and the system. The franchisee pays to open and run a location using that brand and system, following the franchisor's rules.", f:"", e:"", w:"coach", s:"One company owns the brand; you pay to run your own shop under it.", door:"Starting a Business" },
-  { t:"Franchise Fee and Royalty", d:"The franchise fee is the upfront payment to join a franchise. The royalty is an ongoing payment, usually a percentage of sales. Many franchises also charge a marketing fund fee.", f:"Royalty = Gross sales × Royalty %", e:"Example: $500,000 of yearly sales × 6% royalty = $30,000 a year.", w:"money", s:"Money you pay to start a franchise, then a slice of sales you keep paying.", door:"Starting a Business" },
-  { t:"FDD (Franchise Disclosure Document)", d:"A disclosure document the FTC requires franchisors to give buyers at least 14 calendar days before signing or paying. It has 23 items, including Item 7 (estimated startup cost), Item 19 (financial performance, if the franchisor chooses to share it) and Item 20 (lists of current and former owners).", f:"", e:"", w:"coach", s:"The big rulebook and fact sheet you must get before buying a franchise.", door:"Starting a Business" }
+  { t:"Value Proposition", d:"A clear promise of what customers get from you and why it's better for them than the other choices.", f:"", e:"Example: “Fresh dog food delivered weekly, made for your dog's size and age.”", w:"coach", s:"The one big reason someone should pick you.", door:"Idea & Customer" },
+  { t:"Competitive Advantage", d:"Something you do better or differently than competitors that customers care about and that's hard to copy.", f:"", e:"Example: the only bakery in town open at 5 a.m. for early-shift workers.", w:"coach", s:"What makes customers choose you instead of the shop next door.", door:"Idea & Customer" },
+  { t:"Target Market", d:"The specific group of customers most likely to buy what you sell, defined by things like age, location, needs or type of business.", f:"", e:"Example: busy parents within 10 miles who want after-school tutoring.", w:"coach", s:"The people you're really selling to, not everybody.", door:"Idea & Customer" },
+  { t:"Customer Persona (Customer Profile)", d:"A short, realistic description of your ideal customer, built from research and conversations: who they are, what they need and how they buy.", f:"", e:"Example: “Maria, 38, runs a two-truck landscaping business and hates doing invoices at night.”", w:"coach", s:"A pretend person who stands for your best customers.", door:"Idea & Customer" },
+  { t:"Minimum Viable Product (MVP)", d:"The simplest version of a product or service you can offer to test whether real customers will use it and pay for it.", f:"", e:"Example: before building an app, a founder takes meal-plan orders by text for a month.", w:"coach", s:"A simple first version to see if people want it.", door:"Idea & Customer" },
+  { t:"Market Validation", d:"Evidence that real customers want what you plan to sell, like pre-orders, deposits, sign-ups or paying test customers, not just friends saying it's a great idea.", f:"", e:"Example: 25 neighbors pay a $20 deposit for a spring lawn-care package.", w:"coach", s:"Proof that people will actually pay, not just say they like it.", door:"Idea & Customer" },
+  { t:"Business Model", d:"How a business makes money: who pays, what they pay for, how often, and what it costs to deliver.", f:"", e:"Example: a gym charges a monthly membership; a print shop charges per job.", w:"money", s:"Your plan for how money comes in.", door:"Money" },
+  { t:"Startup Costs", d:"One-time costs to get a business open, like equipment, deposits, licenses, first inventory, a website and grand-opening marketing.", f:"", e:"Example: a food truck might need the truck, kitchen gear, permits and a first week of food.", w:"money", s:"Everything you have to pay for before you open.", door:"Money" },
+  { t:"Fixed and Variable Costs", d:"Fixed costs stay about the same each month no matter how much you sell, like rent and insurance. Variable costs rise with each sale, like materials and shipping.", f:"Total costs = Fixed costs + (Variable cost per sale × Number of sales)", e:"Example: $2,000 rent is fixed; $4 of ingredients per pizza is variable.", w:"money", s:"Some bills stay the same every month; others grow when you sell more.", door:"Money" },
+  { t:"Markup vs. Margin", d:"Markup is profit as a percentage of your cost. Margin is profit as a percentage of the selling price. They're easy to mix up.", f:"Markup % = (Price − Cost) ÷ Cost × 100; Margin % = (Price − Cost) ÷ Price × 100", e:"Example: cost $60, price $100: markup is about 67%, margin is 40%.", w:"money", s:"Two ways to measure the same profit, one from the cost and one from the price.", door:"Money" },
+  { t:"Sole Proprietorship", d:"A business owned by one person with no separate legal entity. It's simple to start, but the owner is personally responsible for the business's debts, and profit is taxed on the owner's personal return.", f:"", e:"", w:"coach", s:"You and the business are the same in the eyes of the law.", door:"Setting Up" },
+  { t:"LLC (Limited Liability Company)", d:"A business entity formed with the state that generally keeps the owners' personal assets separate from business debts. By default, profits pass through to the owners' personal tax returns, and an LLC can choose to be taxed as a corporation.", f:"", e:"", w:"coach", s:"A legal wrapper that helps protect your house and savings if the business owes money.", door:"Setting Up" },
+  { t:"S Corporation (S-Corp)", d:"A tax choice, not a separate kind of business, that lets an eligible corporation or LLC pass profits through to the owners' personal returns. Owners who work in the business must pay themselves a reasonable salary.", f:"", e:"", w:"money", s:"A special tax setup some small businesses pick to handle taxes differently.", door:"Setting Up" },
+  { t:"C Corporation", d:"A business that is taxed separately from its owners. Profits are taxed at the company level, and dividends paid to owners are taxed again. It's the usual structure for startups raising venture capital.", f:"", e:"", w:"investor", s:"A company that pays its own taxes, like the big companies do.", door:"Setting Up" },
+  { t:"EIN (Employer Identification Number)", d:"A nine-digit federal tax ID number for a business, issued by the IRS. It's free to get on IRS.gov and is needed to hire employees, open many business bank accounts and file certain taxes.", f:"", e:"", w:"coach", s:"Like a Social Security number, but for your business.", door:"Setting Up" },
+  { t:"Business License", d:"Permission from a city, county or state to operate a business. What you need depends on where you are and what you do.", f:"", e:"Example: a home bakery may need a city business license plus a state food permit.", w:"coach", s:"The okay from your town or state to run your business.", door:"Setting Up" },
+  { t:"DBA (Doing Business As)", d:"A registered trade name that's different from the owner's legal name or the company's legal name. Also called an assumed name or fictitious name.", f:"", e:"Example: Jane Smith registers “Sunrise Pet Sitting” as her DBA.", w:"coach", s:"A nickname your business officially goes by.", door:"Setting Up" },
+  { t:"Trademark", d:"Legal protection for a name, logo or slogan that identifies your brand. Registering with the U.S. Patent and Trademark Office (USPTO) gives nationwide federal protection.", f:"", e:"", w:"coach", s:"A way to stop others from using your business name or logo.", door:"Setting Up" },
+  { t:"General Liability Insurance", d:"Business insurance that helps cover claims that your business caused injury to someone or damaged their property.", f:"", e:"Example: a customer slips on a wet floor in your shop.", w:"coach", s:"Insurance in case someone gets hurt or something gets broken because of your business.", door:"Setting Up" },
+  { t:"Brand", d:"How customers recognize and feel about your business: your name, look, voice, promise and reputation.", f:"", e:"", w:"coach", s:"What people think of when they hear your business name.", door:"Marketing" },
+  { t:"Positioning", d:"The specific place you want your business to hold in customers' minds compared with competitors.", f:"", e:"Example: “the fastest plumber in town” versus “the most affordable plumber.”", w:"coach", s:"What you want to be known for.", door:"Marketing" },
+  { t:"Lead", d:"A potential customer who has shown interest, like filling out a form, calling or asking for a quote.", f:"", e:"", w:"coach", s:"Someone who might buy from you soon.", door:"Marketing" },
+  { t:"Conversion Rate", d:"The percentage of people who take the action you want, like buying, booking or signing up.", f:"Conversion rate % = Actions taken ÷ People who had the chance × 100", e:"Example: 20 bookings from 400 website visitors is a 5% conversion rate.", w:"coach", s:"Out of everyone who looked, how many said yes.", door:"Marketing" },
+  { t:"Virtual Assistant (VA)", d:"A remote, usually self-employed professional who handles tasks like email, scheduling, data entry, customer messages or social media for a business.", f:"", e:"", w:"coach", s:"A helper who works for you from somewhere else, online.", door:"Support Team" },
+  { t:"Independent Contractor", d:"A self-employed worker who controls how and when the work gets done. The IRS decides contractor or employee by looking at behavioral control, financial control and the relationship, not by what the owner calls the worker.", f:"", e:"", w:"coach", s:"Someone you hire for a job who runs their own business.", door:"Support Team" },
+  { t:"1099 vs. W-2", d:"A W-2 reports an employee's wages and the taxes withheld. A Form 1099-NEC reports payments to independent contractors (no taxes withheld) once yearly payments reach the IRS reporting threshold.", f:"", e:"", w:"money", s:"Two different tax forms: one for employees, one for freelancers.", door:"Support Team" },
+  { t:"Bookkeeper vs. CPA", d:"A bookkeeper records the day-to-day money: sales, bills and bank activity. A CPA (Certified Public Accountant) is a licensed accountant who can prepare taxes, review financial statements and give tax advice.", f:"", e:"", w:"money", s:"One keeps track of the money every week; the other is the tax expert.", door:"Support Team" },
+  { t:"Payroll", d:"The process of paying employees: figuring wages, withholding taxes, paying employer taxes and filing the required reports.", f:"", e:"", w:"money", s:"Everything involved in paying your workers correctly.", door:"Support Team" },
+  { t:"Bootstrapping", d:"Starting and growing a business with your own savings and the money the business earns, instead of outside investors.", f:"", e:"", w:"money", s:"Building your business with your own money, step by step.", door:"Funding & Investors" },
+  { t:"SBA Loan", d:"A loan made by a bank or other lender and partly guaranteed by the U.S. Small Business Administration, which makes lenders more willing to lend to small businesses. The SBA mostly doesn't lend directly.", f:"", e:"", w:"money", s:"A bank loan the government helps back up, so it's easier to get.", door:"Funding & Investors" },
+  { t:"Microloan", d:"A small loan for very small or new businesses. The SBA's Microloan program offers loans up to $50,000 through nonprofit lenders.", f:"", e:"", w:"money", s:"A small loan to help a small business get going.", door:"Funding & Investors" },
+  { t:"Grant", d:"Money given to a business that doesn't have to be paid back. Grants for regular for-profit businesses are limited and competitive, and offers that charge a fee to get a grant are often scams.", f:"", e:"", w:"money", s:"Free money you don't pay back, but it's hard to get.", door:"Funding & Investors" },
+  { t:"Traction", d:"Evidence that a business is working, like paying customers, growing sales, repeat buyers or signed contracts. Investors look for it first.", f:"", e:"Example: 300 paying subscribers, growing 15% a month.", w:"investor", s:"Proof your business is catching on.", door:"Funding & Investors" },
+  { t:"Angel Investor", d:"A person who invests their own money in an early-stage business, usually in exchange for a share of ownership.", f:"", e:"", w:"investor", s:"A person who gives a new business money in return for owning a piece of it.", door:"Funding & Investors" },
+  { t:"Venture Capital (VC)", d:"Investment firms that pool money from others and invest it in young companies they think can grow very big, very fast, in exchange for ownership.", f:"", e:"", w:"investor", s:"Big investment firms that fund startups that could grow huge.", door:"Funding & Investors" },
+  { t:"Pre-Seed and Seed Round", d:"The earliest rounds of outside investment. Pre-seed money often helps build the first version; seed money helps find customers and prove the business works.", f:"", e:"", w:"investor", s:"The first money investors put into a brand-new company.", door:"Funding & Investors" },
+  { t:"Series A, B and C", d:"Later rounds of investment, each usually larger. Series A helps grow a business that's working, Series B helps it expand, and Series C and later rounds fund bigger growth.", f:"", e:"", w:"investor", s:"Bigger rounds of investor money as a company grows up.", door:"Funding & Investors" },
+  { t:"Pre-Money and Post-Money Valuation", d:"Pre-money valuation is what a company is worth just before new investment. Post-money adds the new money in.", f:"Post-money = Pre-money + Investment; Investor's ownership = Investment ÷ Post-money", e:"Example: $4 million pre-money + $1 million invested = $5 million post-money, so the investor owns 20%.", w:"investor", s:"What the company is worth before and after investors add their money.", door:"Funding & Investors" },
+  { t:"Dilution", d:"When a company issues new shares, each existing owner's percentage of ownership gets smaller, even if the value of their share may grow.", f:"New ownership % = Old ownership % × (1 − New investor's %)", e:"Example: a founder owns 100%, sells 20% to an investor, and now owns 80%.", w:"investor", s:"Your slice of the pie gets smaller when new people get slices.", door:"Funding & Investors" },
+  { t:"Cap Table", d:"Short for capitalization table: a list of who owns what in a company, including founders, investors and employee stock options.", f:"", e:"", w:"investor", s:"A chart of who owns which piece of the company.", door:"Funding & Investors" },
+  { t:"SAFE (Simple Agreement for Future Equity)", d:"An agreement where an investor gives money now in exchange for ownership later, usually when the company raises a priced round. It often has a valuation cap or a discount, and it's not a loan.", f:"", e:"", w:"investor", s:"Investor money now, in exchange for a piece of the company later.", door:"Funding & Investors" },
+  { t:"Rewards vs. Equity Crowdfunding", d:"Rewards crowdfunding raises money from many backers who get a product or perk, not ownership. Equity crowdfunding sells small ownership stakes to many investors and is regulated by the SEC under Regulation Crowdfunding through registered online portals.", f:"", e:"", w:"investor", s:"Lots of people chip in, either for a reward or for a tiny piece of the company.", door:"Funding & Investors" },
+  { t:"Pitch Deck", d:"A short slide presentation that explains a business to investors: the problem, the solution, the market, the business model, traction, the team, the financials and how much money you're asking for. Many run about 10 to 15 slides.", f:"", e:"", w:"investor", s:"A slideshow that tells investors why your business is worth backing.", door:"Funding & Investors" },
+  { t:"Franchisor and Franchisee", d:"The franchisor owns the brand and the system. The franchisee pays to open and run a location using that brand and system, following the franchisor's rules.", f:"", e:"", w:"coach", s:"One company owns the brand; you pay to run your own shop under it.", door:"Franchises" },
+  { t:"Franchise Fee and Royalty", d:"The franchise fee is the upfront payment to join a franchise. The royalty is an ongoing payment, usually a percentage of sales. Many franchises also charge a marketing fund fee.", f:"Royalty = Gross sales × Royalty %", e:"Example: $500,000 of yearly sales × 6% royalty = $30,000 a year.", w:"money", s:"Money you pay to start a franchise, then a slice of sales you keep paying.", door:"Franchises" },
+  { t:"FDD (Franchise Disclosure Document)", d:"A disclosure document the FTC requires franchisors to give buyers at least 14 calendar days before signing or paying. It has 23 items, including Item 7 (estimated startup cost), Item 19 (financial performance, if the franchisor chooses to share it) and Item 20 (lists of current and former owners).", f:"", e:"", w:"coach", s:"The big rulebook and fact sheet you must get before buying a franchise.", door:"Franchises" }
 ];
 const DOORS = ["Economics","Money Basics","Profit & Margins","Cash","Valuation & Exits","Growth","Operations","Personal Finance","Starting a Business"];
+// Three glossaries, one per table. Each card belongs to its home table (from the seat that watches it);
+// some cards also show at other tables, under that table's own section (same card, no copy).
+const GDOORS = {
+  corporate:["Economics","Money Basics","Profit & Margins","Cash","Growth","Operations","Valuation & Exits"],
+  mainstreet:["Money & Profit","Running the Shop","Taxes & Setup","Growth","Valuation & Exits","Personal Finance"],
+  startup:["Idea & Customer","Setting Up","Marketing","Money","Support Team","Funding & Investors","Franchises"]
+};
+const GLOSS_XL = {
+  "Revenue": { mainstreet:"Money & Profit", startup:"Money" },
+  "Expenses": { mainstreet:"Money & Profit" },
+  "Profit": { mainstreet:"Money & Profit", startup:"Money" },
+  "Income Statement (P&L)": { mainstreet:"Money & Profit", startup:"Money" },
+  "Balance Sheet": { mainstreet:"Money & Profit" },
+  "Assets": { mainstreet:"Money & Profit" },
+  "Liabilities": { mainstreet:"Money & Profit" },
+  "Equity": { mainstreet:"Money & Profit", startup:"Funding & Investors" },
+  "Gross Margin": { mainstreet:"Money & Profit", startup:"Money" },
+  "Net Profit": { mainstreet:"Money & Profit" },
+  "Break-Even Point": { mainstreet:"Money & Profit", startup:"Money" },
+  "Unit Economics": { startup:"Money" },
+  "Cash Flow": { mainstreet:"Money & Profit", startup:"Money" },
+  "Burn Rate": { startup:"Money" },
+  "Working Capital": { mainstreet:"Money & Profit" },
+  "Accounts Receivable": { mainstreet:"Money & Profit" },
+  "Accounts Payable": { mainstreet:"Money & Profit" },
+  "Markup vs. Margin": { mainstreet:"Money & Profit" },
+  "Cost of Goods Sold (COGS)": { mainstreet:"Running the Shop", startup:"Money" },
+  "Overhead": { mainstreet:"Running the Shop", startup:"Money" },
+  "Fixed and Variable Costs": { mainstreet:"Running the Shop" },
+  "KPI (Key Performance Indicator)": { mainstreet:"Running the Shop" },
+  "Payroll": { mainstreet:"Running the Shop" },
+  "Virtual Assistant (VA)": { mainstreet:"Running the Shop" },
+  "Bookkeeper vs. CPA": { mainstreet:"Taxes & Setup" },
+  "1099 vs. W-2": { mainstreet:"Taxes & Setup" },
+  "Independent Contractor": { mainstreet:"Taxes & Setup" },
+  "Sole Proprietorship": { mainstreet:"Taxes & Setup" },
+  "LLC (Limited Liability Company)": { mainstreet:"Taxes & Setup" },
+  "S Corporation (S-Corp)": { mainstreet:"Taxes & Setup" },
+  "General Liability Insurance": { mainstreet:"Taxes & Setup" },
+  "Business License": { mainstreet:"Taxes & Setup" },
+  "Inflation": { mainstreet:"Money & Profit" },
+  "Interest Rate": { mainstreet:"Money & Profit" },
+  "Return on Investment (ROI)": { mainstreet:"Growth", startup:"Funding & Investors" },
+  "Conversion Rate": { mainstreet:"Growth" },
+  "SBA Loan": { mainstreet:"Money & Profit" },
+  "Total Addressable Market (TAM)": { startup:"Idea & Customer" },
+  "Moat": { startup:"Idea & Customer" },
+  "Customer Acquisition Cost (CAC)": { corporate:"Growth", startup:"Marketing" },
+  "Customer Lifetime Value (CLV)": { corporate:"Growth", startup:"Marketing" },
+  "Churn Rate": { corporate:"Growth", startup:"Money" },
+  "Recurring Revenue (MRR / ARR)": { corporate:"Growth", startup:"Money" },
+  "Valuation": { corporate:"Valuation & Exits", startup:"Funding & Investors" },
+  "Mergers & Acquisitions (M&A)": { corporate:"Valuation & Exits" },
+  "Due Diligence": { corporate:"Valuation & Exits", startup:"Franchises" },
+  "Letter of Intent (LOI)": { corporate:"Valuation & Exits" }
+};
+const GLOSS_NAME = { corporate:"Corporate Glossary", mainstreet:"Main Street Glossary", startup:"Startup Glossary" };
+let gTable = null;
+const homeTable = x => x.g || (ROLES[x.w] ? ROLES[x.w].table : "corporate");
+const inGloss = (x, t) => homeTable(x) === t || !!(GLOSS_XL[x.t] && GLOSS_XL[x.t][t]);
+const doorIn = (x, t) => homeTable(x) === t ? x.door : ((GLOSS_XL[x.t] || {})[t] || x.door);
+// The seat that takes a card to the Boardroom from this glossary
+function roleFor(x, t){
+  if (ROLES[x.w] && ROLES[x.w].table === t) return x.w;
+  const d = doorIn(x, t);
+  if (t === "mainstreet") return d === "Personal Finance" ? "pfa" : d === "Valuation & Exits" ? "exit" : "growth";
+  if (t === "startup") return d === "Money" ? "money" : d === "Funding & Investors" ? "investor" : "coach";
+  return ["Growth","Economics"].includes(d) ? "ceo" : d === "Operations" ? "coo" : "cfo";
+}
 
 // ===================== STATE =====================
 const S = {
@@ -871,6 +971,7 @@ $("lvExec").onclick = () => setLevel("executive");
 
 function setTable(t){
   S.table = TABLE_NAME[t] ? t : "corporate"; store.set("br_table", S.table);
+  gTable = S.table; gDoor = "All";
   paintTableBtns();
   S.cat = 0;
   if (S.room) paintStep3();
@@ -1000,19 +1101,32 @@ $("askIn").addEventListener("keydown", e => { if (e.key === "Enter") $("askGo").
 // ----- glossary -----
 let gDoor = "All";
 function paintGloss(){
-  $("gDoors").innerHTML = ["All"].concat(DOORS).map(d => `<button class="chip ${d === gDoor ? "on" : ""}" data-d="${esc(d)}" type="button">${esc(d)}</button>`).join("");
+  if (!GLOSS_NAME[gTable]) gTable = S.table;
+  const all = GLOSS.concat(Object.values(S.extraTerms));
+  $("gTables").innerHTML = ["corporate","mainstreet","startup"].map(t => `<button type="button" data-t="${t}" class="${t === gTable ? "on" : ""}"><b>${TABLE_ICON[t]} ${GLOSS_NAME[t]}</b><small>${all.filter(x => inGloss(x, t)).length} terms</small></button>`).join("");
+  $("gTables").querySelectorAll("button").forEach(b => b.onclick = () => { gTable = b.dataset.t; gDoor = "All"; paintGloss(); });
+  const mine = all.filter(x => inGloss(x, gTable));
+  const doors = GDOORS[gTable].filter(d => mine.some(x => doorIn(x, gTable) === d));
+  mine.forEach(x => { const d = doorIn(x, gTable); if (!doors.includes(d)) doors.push(d); });
+  if (gDoor !== "All" && !doors.includes(gDoor)) gDoor = "All";
+  $("gDoors").innerHTML = ["All"].concat(doors).map(d => `<button class="chip ${d === gDoor ? "on" : ""}" data-d="${esc(d)}" type="button">${esc(d)}</button>`).join("");
   $("gDoors").querySelectorAll(".chip").forEach(b => b.onclick = () => { gDoor = b.dataset.d; paintGloss(); });
   const q = $("gSearch").value.trim().toLowerCase();
-  const all = GLOSS.concat(Object.values(S.extraTerms));
-  let list = all.filter(x => (gDoor === "All" || x.door === gDoor) && (!q || (x.t + " " + x.d).toLowerCase().includes(q)));
+  const match = x => !q || (x.t + " " + x.d).toLowerCase().includes(q);
+  let list = mine.filter(x => (gDoor === "All" || doorIn(x, gTable) === gDoor) && match(x));
   list.sort((a, b) => a.t.localeCompare(b.t));
-  $("gGrid").innerHTML = list.length ? list.map(cardHTML).join("") : `<div class="gempty">No card for that yet. Tap <b>Look it up</b> and the room will write one.</div>`;
+  // Nothing here? Point to the other glossaries that have it
+  const elsewhere = list.length || !q ? [] : ["corporate","mainstreet","startup"].filter(t => t !== gTable && all.some(x => inGloss(x, t) && match(x)));
+  $("gGrid").innerHTML = list.length ? list.map(cardHTML).join("")
+    : elsewhere.length ? `<div class="gempty">Not in the ${GLOSS_NAME[gTable]}, but it's in:<div class="gelse">${elsewhere.map(t => `<button class="chip" data-go="${t}" type="button">${TABLE_ICON[t]} ${GLOSS_NAME[t]}</button>`).join("")}</div></div>`
+    : `<div class="gempty">No card for that yet. Tap <b>Look it up</b> and the room will write one.</div>`;
+  $("gGrid").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { gTable = b.dataset.go; gDoor = "All"; paintGloss(); });
   $("gGrid").querySelectorAll(".bring").forEach(b => b.onclick = () => bring(b.dataset.t));
 }
 function cardHTML(x){
   const starter = S.level === "starter";
-  const W = ROLES[x.w] || ROLES.cfo;
-  return `<div class="gcard"><div class="door">${esc(x.door)}</div><h4>${esc(x.t)}</h4>
+  const W = ROLES[roleFor(x, gTable)] || ROLES.cfo;
+  return `<div class="gcard"><div class="door">${esc(doorIn(x, gTable))}</div><h4>${esc(x.t)}</h4>
     ${starter ? `<div class="st">🌱 ${esc(x.s)}</div><p>${esc(x.d)}</p>` : `<p>${esc(x.d)}</p>`}
     ${x.f ? `<div class="f">${esc(x.f)}</div>` : ""}
     ${x.e ? `<div class="ex">${esc(x.e)}</div>` : ""}
@@ -1026,12 +1140,13 @@ $("gLook").onclick = async () => {
   const q = $("gSearch").value.trim();
   if (!q) { $("sGloss").textContent = "Type a term first."; return; }
   const hit = GLOSS.concat(Object.values(S.extraTerms)).find(x => x.t.toLowerCase() === q.toLowerCase() || x.t.toLowerCase().startsWith(q.toLowerCase() + " "));
-  if (hit) { paintGloss(); return; }
+  if (hit) { if (!inGloss(hit, gTable)) gTable = homeTable(hit); gDoor = "All"; paintGloss(); return; }
   $("sGloss").className = "status"; $("sGloss").textContent = "📖 Writing a card for “" + q + "”…";
   try {
     const j = await post("/api/boardroom", { part:"term", term:q, level:S.level }, 40000);
     if (!j || j.ok === false || !j.term) { $("sGloss").className = "status err"; $("sGloss").textContent = "That doesn't look like a business, economics or money term. Try another word."; return; }
-    const card = { t:j.term, d:j.definition, f:j.formula || "", e:j.example || "", w:j.watches || "cfo", s:j.starter || "", door: DOORS.includes(j.door) ? j.door : "Money Basics", ai:true };
+    const card = { t:j.term, d:j.definition, f:j.formula || "", e:j.example || "", w:j.watches || "cfo", s:j.starter || "", door: GDOORS[gTable].includes(j.door) ? j.door : gTable === "startup" ? "Money" : gTable === "mainstreet" ? "Money & Profit" : (DOORS.includes(j.door) && j.door !== "Starting a Business" ? j.door : "Money Basics"), g:gTable, ai:true };
+    card.w = ROLES[card.w] && ROLES[card.w].table === gTable ? card.w : roleFor(Object.assign({}, card, { w:"" }), gTable);
     S.extraTerms[card.t.toLowerCase()] = card;
     gDoor = "All"; $("sGloss").textContent = ""; $("gSearch").value = card.t; paintGloss();
   } catch(e) { $("sGloss").className = "status err"; $("sGloss").textContent = errText(e); }
@@ -1039,7 +1154,7 @@ $("gLook").onclick = async () => {
 function bring(term){
   const x = GLOSS.concat(Object.values(S.extraTerms)).find(y => y.t === term);
   if (!x) return;
-  const role = ROLES[x.w] ? x.w : "cfo";
+  const role = roleFor(x, GLOSS_NAME[gTable] ? gTable : homeTable(x));
   S.table = ROLES[role].table; store.set("br_table", S.table);
   paintTableBtns();
   S.briefRole[S.table] = role;
