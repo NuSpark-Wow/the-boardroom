@@ -148,7 +148,7 @@ h1,h2,h3{margin:0}
 .step h2{font-size:21px;display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .step h2 b{width:30px;height:30px;border-radius:50%;background:var(--gold);color:#1a1405;display:grid;place-items:center;font-size:16px;flex:none}
 .sub{color:var(--muted);margin:0 0 12px;font-size:14.5px}
-.tables{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .tcard{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:14px;color:var(--ink)}
 .tcard.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,196,120,.18)}
 .tcard .scene{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;margin-bottom:10px}
@@ -162,6 +162,7 @@ h1,h2,h3{margin:0}
 .rcard b{display:block;font-size:16px;margin:4px 0 2px}
 .rcard small{color:var(--muted);font-size:13.5px;line-height:1.4;display:block}
 @media(max-width:860px){.rooms{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.tables{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.tables{grid-template-columns:1fr}.rooms{grid-template-columns:1fr}}
 
 /* seats */
@@ -406,6 +407,30 @@ h1,h2,h3{margin:0}
 .adjourn h3{font-family:'Playfair Display',Georgia,serif;font-size:22px;color:var(--gold)}
 .adjourn ul{margin:8px 0;padding-left:20px}.adjourn li{margin:4px 0}
 .adjourn .lesson{background:rgba(0,0,0,.25);border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-weight:700;margin-top:8px}
+/* Startup Table hands-on results */
+.res{background:rgba(0,0,0,.22);border:1px solid #6b4a2b;border-radius:14px;padding:14px;margin-top:12px}
+.res h4{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:var(--gold);margin:0 0 4px}
+.res .rsum{margin:0 0 8px;color:#f1e6d2}
+.res table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:14.5px}
+.res td{padding:7px 6px;border-top:1px solid rgba(232,196,120,.18);vertical-align:top}
+.res td.g{font-weight:800;color:var(--gold);white-space:nowrap;width:1%}
+.res td.l{font-weight:700;width:30%}
+.res .rsec{margin-top:10px}.res .rsec b{color:#f6dfa9}.res .rsec ul{margin:4px 0 0;padding-left:20px}
+.res .score{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.res .score .ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#1a1405;background:conic-gradient(var(--gold) calc(var(--v)*1%),rgba(255,255,255,.12) 0)}
+.res .score .ring span{width:56px;height:56px;border-radius:50%;background:#2b1c10;color:var(--gold);display:grid;place-items:center}
+.res .calc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.res .calc label{font-size:13px;color:#e9dcc4;display:block}
+.res .calc input{width:100%;margin-top:3px;padding:8px;border-radius:8px;border:1px solid #6b4a2b;background:#1d140b;color:#fff;font-size:16px}
+.res .beout{background:rgba(232,196,120,.12);border-radius:10px;padding:10px 12px;font-size:15px}
+.res .beout b{color:var(--gold);font-size:18px}
+.res .prompt{white-space:pre-wrap;background:#1d140b;border:1px solid #6b4a2b;border-radius:10px;padding:10px;font-size:13.5px;max-height:220px;overflow:auto}
+@media(max-width:560px){.res .calc{grid-template-columns:1fr}}
+.pitchbox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pitchbox button{text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink)}
+.pitchbox button:hover{border-color:var(--gold)}
+.pitchbox b{display:block;font-size:16px;margin-bottom:3px}.pitchbox small{color:var(--muted);font-size:13.5px;line-height:1.4;display:block}
+@media(max-width:560px){.pitchbox{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -445,6 +470,11 @@ h1,h2,h3{margin:0}
           <img class="scene" src="board14.png" alt="Small business owners meeting at a neighborhood bakery-café">
           <h3>🏪 Main Street Table</h3>
           <p>Growth Advisor · Exit Planner · Personal Financial Advisor. Small business and your own money.</p>
+        </button>
+        <button class="tcard" id="tStart" type="button">
+          <img class="scene" src="board15.png" alt="A new business owner meeting with advisors" onerror="this.onerror=null;this.src='board14.png'">
+          <h3>🚀 Startup Table</h3>
+          <p>Startup Coach · Startup Money Advisor · The Investor. Turn an idea into a business, from first steps to funding.</p>
         </button>
       </div>
     </div>
@@ -500,7 +530,7 @@ h1,h2,h3{margin:0}
 
           <div class="rv" id="reviewBox">
             <h4>📎 Please review this</h4>
-            <div class="note" style="margin:0">Attach a document or paste something, and the board reviews it from their own seats.</div>
+            <div class="note" style="margin:0" id="rvHelp">Attach a document or paste something, and the board reviews it from their own seats.</div>
             <div class="rvb">
               <button class="pill" id="rvFile" type="button">📄 Attach a file (PDF, Word, text, CSV)</button>
               <button class="pill" id="rvPhoto" type="button">📸 Photo or screenshot</button>
@@ -526,7 +556,7 @@ h1,h2,h3{margin:0}
         <div class="ggrid" id="gGrid"></div>
       </div>
 
-      <p class="note hide" id="mainNote">📌 <b>The Main Street Table is for learning, not financial, legal or tax advice.</b> For your own situation, talk with a licensed professional.</p>
+      <p class="note hide" id="mainNote"></p>
     </div>
 
     <!-- Mr. Paul, the Chair (cartoon drawn in code) -->
@@ -602,9 +632,18 @@ const ROLES = {
   coo:   { name:"COO", long:"Chief Operating Officer", table:"corporate", job:"Runs the operation: people, process and execution." },
   growth:{ name:"Growth Advisor", long:"Growth Advisor", table:"mainstreet", job:"Growing the business, buying another company, mergers." },
   exit:  { name:"Exit Planner", long:"Exit Planner", table:"mainstreet", job:"What the business is worth, getting ready to sell, succession and life after the sale." },
-  pfa:   { name:"Personal Financial Advisor", long:"Personal Financial Advisor", table:"mainstreet", job:"Saving, investing basics, retirement and the owner's own money." }
+  pfa:   { name:"Personal Financial Advisor", long:"Personal Financial Advisor", table:"mainstreet", job:"Saving, investing basics, retirement and the owner's own money." },
+  coach: { name:"Startup Coach", long:"Startup Coach", table:"startup", job:"Testing your idea, finding customers, setup, branding, first marketing and your support team." },
+  money: { name:"Startup Money Advisor", long:"Startup Money Advisor", table:"startup", job:"Pricing, startup costs, break-even, bookkeeping and early funding." },
+  investor:{ name:"The Investor", long:"The Investor", table:"startup", job:"Thinks like an angel or VC: traction, valuation, funding rounds and your pitch." }
 };
-const SEATS = { corporate:["ceo","cfo","coo"], mainstreet:["growth","exit","pfa"] };
+const SEATS = { corporate:["ceo","cfo","coo"], mainstreet:["growth","exit","pfa"], startup:["coach","money","investor"] };
+const TABLE_NAME = { corporate:"Corporate Table", mainstreet:"Main Street Table", startup:"Startup Table" };
+const TABLE_ICON = { corporate:"🏢", mainstreet:"🏪", startup:"🚀" };
+const TABLE_NOTE = {
+  mainstreet:"📌 <b>The Main Street Table is for learning, not financial, legal or tax advice.</b> For your own situation, talk with a licensed professional.",
+  startup:"📌 <b>The Startup Table is general education, not legal, tax, investment or financial advice.</b> Rules for licenses, taxes and hiring vary by state, so confirm with your state's official business website and SBA.gov, and talk with a licensed professional before big decisions."
+};
 const PERSONAS = [
   { k:"steady", label:"Steady", tip:"Cautious, protects cash, asks “what could go wrong?”" },
   { k:"bold", label:"Bold", tip:"Growth-minded, takes smart risks, asks “what if we go bigger?”" },
@@ -636,11 +675,26 @@ const TOPICS = {
     { c:"Exit & Succession", q:["Sell to an outside buyer, or hand it to my kids?","How many years ahead should you plan an exit?","What happens to employees when a business sells?"] },
     { c:"The Owner's Money", q:["Do I put profit back in the business or in my pocket?","How should a business owner plan for retirement?","Why keep business and personal money separate?"] },
     { c:"Personal Finance Basics", q:["What's the difference between principal and interest?","How does compound interest work?","What's a credit score, and why does it matter?"] }
+  ],
+  startup: [
+    { c:"Is My Idea Any Good?", r:"Idea Report Card", q:["How do I know if people will actually pay for my idea?","Someone already does this. Is that a deal-breaker?","What's the cheapest way to test my idea?"] },
+    { c:"Who's My Customer?", r:"Customer Profile", q:["Who's my ideal first customer?","How do I find out what customers really want?","Should I sell to everyone or pick a niche?"] },
+    { c:"Setting Up Your Business", r:"Your Setup Checklist", q:["LLC, sole proprietor or S-corp: what's the difference?","What licenses and permits will I need?","What business insurance do I need?"] },
+    { c:"Naming, Branding & Marketing", r:"Brand & First Customers Plan", q:["How do I pick a business name that works?","How do I get my first 10 customers?","Do I need a website on day one?"] },
+    { c:"The Money Talk", r:"Break-Even Calculator", q:["How do I price what I sell?","How much money do I need to start?","How many sales until I break even?"] },
+    { c:"Your Support Team & Tools", r:"Your Support Team Plan", q:["What should I do myself, and what should I hand off?","Virtual assistant, freelancer or first employee?","Do-it-yourself bookkeeping, a bookkeeper or a CPA?"] },
+    { c:"Funding Your Start", r:"Your Funding Match", q:["Savings, a loan or friends and family?","How do SBA loans work?","Are small business grants real?"] },
+    { c:"Ready to Scale", r:"Investor-Ready Check", q:["Angel investor or venture capital: what's the difference?","What do Series A, B and C mean?","Rewards crowdfunding or equity crowdfunding?"] },
+    { c:"Buying a Franchise", r:"Franchise Evaluator", q:["Buy a franchise or start from scratch?","What are franchise fees and royalties?","What should I look for in a Franchise Disclosure Document?"] },
+    { c:"Pitch Practice", pitch:true, q:["Walk me through building my pitch deck"] }
   ]
 };
+const PITCH_A = "Walk me through building my pitch deck";
+const PITCH_B = "Review my pitch deck, then let me pitch it to you";
 const ASK_IDEAS = {
   corporate:["Why do profitable companies run out of cash?","What's the difference between a CFO and a controller?","How does a company decide to lay people off?","What is a board of directors for?"],
-  mainstreet:["How do I figure out what my business is worth?","Is it better to lease or buy a work truck?","How much should I keep in an emergency fund?","What's the difference between a Roth and a traditional IRA?"]
+  mainstreet:["How do I figure out what my business is worth?","Is it better to lease or buy a work truck?","How much should I keep in an emergency fund?","What's the difference between a Roth and a traditional IRA?"],
+  startup:["Do I need an LLC to start a side business?","How much should I save before quitting my job?","What's a SAFE?","How do I find a good accountant?"]
 };
 
 // The Executive Glossary (built in; accurate, plain-English cards). w = who watches it most.
@@ -728,9 +782,56 @@ const GLOSS = [
   { t:"401(k)", d:"A workplace retirement savings plan in the U.S. Money goes in from your paycheck, often with tax benefits, and some employers add a match.", f:"", e:"", w:"pfa", s:"A savings account for when you're older, filled straight from your paycheck.", door:"Personal Finance" },
   { t:"Diversification", d:"Spreading money across different investments so one bad result doesn't sink everything.", f:"", e:"", w:"pfa", s:"Don't put all your eggs in one basket.", door:"Personal Finance" },
   { t:"Index Fund", d:"A fund that holds all, or a sample, of the investments in a market index, like the S&P 500, usually with low fees.", f:"", e:"", w:"pfa", s:"One basket that holds little pieces of lots of companies.", door:"Personal Finance" },
-  { t:"Net Worth", d:"What you own minus what you owe.", f:"Net worth = Assets − Liabilities", e:"Example: $300,000 of assets − $180,000 of debts = $120,000 net worth.", w:"pfa", s:"Add up everything you own, subtract what you owe.", door:"Personal Finance" }
+  { t:"Net Worth", d:"What you own minus what you owe.", f:"Net worth = Assets − Liabilities", e:"Example: $300,000 of assets − $180,000 of debts = $120,000 net worth.", w:"pfa", s:"Add up everything you own, subtract what you owe.", door:"Personal Finance" },
+  // Starting a Business (the Startup Table)
+  { t:"Value Proposition", d:"A clear promise of what customers get from you and why it's better for them than the other choices.", f:"", e:"Example: “Fresh dog food delivered weekly, made for your dog's size and age.”", w:"coach", s:"The one big reason someone should pick you.", door:"Starting a Business" },
+  { t:"Competitive Advantage", d:"Something you do better or differently than competitors that customers care about and that's hard to copy.", f:"", e:"Example: the only bakery in town open at 5 a.m. for early-shift workers.", w:"coach", s:"What makes customers choose you instead of the shop next door.", door:"Starting a Business" },
+  { t:"Target Market", d:"The specific group of customers most likely to buy what you sell, defined by things like age, location, needs or type of business.", f:"", e:"Example: busy parents within 10 miles who want after-school tutoring.", w:"coach", s:"The people you're really selling to, not everybody.", door:"Starting a Business" },
+  { t:"Customer Persona (Customer Profile)", d:"A short, realistic description of your ideal customer, built from research and conversations: who they are, what they need and how they buy.", f:"", e:"Example: “Maria, 38, runs a two-truck landscaping business and hates doing invoices at night.”", w:"coach", s:"A pretend person who stands for your best customers.", door:"Starting a Business" },
+  { t:"Minimum Viable Product (MVP)", d:"The simplest version of a product or service you can offer to test whether real customers will use it and pay for it.", f:"", e:"Example: before building an app, a founder takes meal-plan orders by text for a month.", w:"coach", s:"A simple first version to see if people want it.", door:"Starting a Business" },
+  { t:"Market Validation", d:"Evidence that real customers want what you plan to sell, like pre-orders, deposits, sign-ups or paying test customers, not just friends saying it's a great idea.", f:"", e:"Example: 25 neighbors pay a $20 deposit for a spring lawn-care package.", w:"coach", s:"Proof that people will actually pay, not just say they like it.", door:"Starting a Business" },
+  { t:"Business Model", d:"How a business makes money: who pays, what they pay for, how often, and what it costs to deliver.", f:"", e:"Example: a gym charges a monthly membership; a print shop charges per job.", w:"money", s:"Your plan for how money comes in.", door:"Starting a Business" },
+  { t:"Startup Costs", d:"One-time costs to get a business open, like equipment, deposits, licenses, first inventory, a website and grand-opening marketing.", f:"", e:"Example: a food truck might need the truck, kitchen gear, permits and a first week of food.", w:"money", s:"Everything you have to pay for before you open.", door:"Starting a Business" },
+  { t:"Fixed and Variable Costs", d:"Fixed costs stay about the same each month no matter how much you sell, like rent and insurance. Variable costs rise with each sale, like materials and shipping.", f:"Total costs = Fixed costs + (Variable cost per sale × Number of sales)", e:"Example: $2,000 rent is fixed; $4 of ingredients per pizza is variable.", w:"money", s:"Some bills stay the same every month; others grow when you sell more.", door:"Starting a Business" },
+  { t:"Markup vs. Margin", d:"Markup is profit as a percentage of your cost. Margin is profit as a percentage of the selling price. They're easy to mix up.", f:"Markup % = (Price − Cost) ÷ Cost × 100; Margin % = (Price − Cost) ÷ Price × 100", e:"Example: cost $60, price $100: markup is about 67%, margin is 40%.", w:"money", s:"Two ways to measure the same profit, one from the cost and one from the price.", door:"Starting a Business" },
+  { t:"Sole Proprietorship", d:"A business owned by one person with no separate legal entity. It's simple to start, but the owner is personally responsible for the business's debts, and profit is taxed on the owner's personal return.", f:"", e:"", w:"coach", s:"You and the business are the same in the eyes of the law.", door:"Starting a Business" },
+  { t:"LLC (Limited Liability Company)", d:"A business entity formed with the state that generally keeps the owners' personal assets separate from business debts. By default, profits pass through to the owners' personal tax returns, and an LLC can choose to be taxed as a corporation.", f:"", e:"", w:"coach", s:"A legal wrapper that helps protect your house and savings if the business owes money.", door:"Starting a Business" },
+  { t:"S Corporation (S-Corp)", d:"A tax choice, not a separate kind of business, that lets an eligible corporation or LLC pass profits through to the owners' personal returns. Owners who work in the business must pay themselves a reasonable salary.", f:"", e:"", w:"money", s:"A special tax setup some small businesses pick to handle taxes differently.", door:"Starting a Business" },
+  { t:"C Corporation", d:"A business that is taxed separately from its owners. Profits are taxed at the company level, and dividends paid to owners are taxed again. It's the usual structure for startups raising venture capital.", f:"", e:"", w:"investor", s:"A company that pays its own taxes, like the big companies do.", door:"Starting a Business" },
+  { t:"EIN (Employer Identification Number)", d:"A nine-digit federal tax ID number for a business, issued by the IRS. It's free to get on IRS.gov and is needed to hire employees, open many business bank accounts and file certain taxes.", f:"", e:"", w:"coach", s:"Like a Social Security number, but for your business.", door:"Starting a Business" },
+  { t:"Business License", d:"Permission from a city, county or state to operate a business. What you need depends on where you are and what you do.", f:"", e:"Example: a home bakery may need a city business license plus a state food permit.", w:"coach", s:"The okay from your town or state to run your business.", door:"Starting a Business" },
+  { t:"DBA (Doing Business As)", d:"A registered trade name that's different from the owner's legal name or the company's legal name. Also called an assumed name or fictitious name.", f:"", e:"Example: Jane Smith registers “Sunrise Pet Sitting” as her DBA.", w:"coach", s:"A nickname your business officially goes by.", door:"Starting a Business" },
+  { t:"Trademark", d:"Legal protection for a name, logo or slogan that identifies your brand. Registering with the U.S. Patent and Trademark Office (USPTO) gives nationwide federal protection.", f:"", e:"", w:"coach", s:"A way to stop others from using your business name or logo.", door:"Starting a Business" },
+  { t:"General Liability Insurance", d:"Business insurance that helps cover claims that your business caused injury to someone or damaged their property.", f:"", e:"Example: a customer slips on a wet floor in your shop.", w:"coach", s:"Insurance in case someone gets hurt or something gets broken because of your business.", door:"Starting a Business" },
+  { t:"Brand", d:"How customers recognize and feel about your business: your name, look, voice, promise and reputation.", f:"", e:"", w:"coach", s:"What people think of when they hear your business name.", door:"Starting a Business" },
+  { t:"Positioning", d:"The specific place you want your business to hold in customers' minds compared with competitors.", f:"", e:"Example: “the fastest plumber in town” versus “the most affordable plumber.”", w:"coach", s:"What you want to be known for.", door:"Starting a Business" },
+  { t:"Lead", d:"A potential customer who has shown interest, like filling out a form, calling or asking for a quote.", f:"", e:"", w:"coach", s:"Someone who might buy from you soon.", door:"Starting a Business" },
+  { t:"Conversion Rate", d:"The percentage of people who take the action you want, like buying, booking or signing up.", f:"Conversion rate % = Actions taken ÷ People who had the chance × 100", e:"Example: 20 bookings from 400 website visitors is a 5% conversion rate.", w:"coach", s:"Out of everyone who looked, how many said yes.", door:"Starting a Business" },
+  { t:"Virtual Assistant (VA)", d:"A remote, usually self-employed professional who handles tasks like email, scheduling, data entry, customer messages or social media for a business.", f:"", e:"", w:"coach", s:"A helper who works for you from somewhere else, online.", door:"Starting a Business" },
+  { t:"Independent Contractor", d:"A self-employed worker who controls how and when the work gets done. The IRS decides contractor or employee by looking at behavioral control, financial control and the relationship, not by what the owner calls the worker.", f:"", e:"", w:"coach", s:"Someone you hire for a job who runs their own business.", door:"Starting a Business" },
+  { t:"1099 vs. W-2", d:"A W-2 reports an employee's wages and the taxes withheld. A Form 1099-NEC reports payments to independent contractors (no taxes withheld) once yearly payments reach the IRS reporting threshold.", f:"", e:"", w:"money", s:"Two different tax forms: one for employees, one for freelancers.", door:"Starting a Business" },
+  { t:"Bookkeeper vs. CPA", d:"A bookkeeper records the day-to-day money: sales, bills and bank activity. A CPA (Certified Public Accountant) is a licensed accountant who can prepare taxes, review financial statements and give tax advice.", f:"", e:"", w:"money", s:"One keeps track of the money every week; the other is the tax expert.", door:"Starting a Business" },
+  { t:"Payroll", d:"The process of paying employees: figuring wages, withholding taxes, paying employer taxes and filing the required reports.", f:"", e:"", w:"money", s:"Everything involved in paying your workers correctly.", door:"Starting a Business" },
+  { t:"Bootstrapping", d:"Starting and growing a business with your own savings and the money the business earns, instead of outside investors.", f:"", e:"", w:"money", s:"Building your business with your own money, step by step.", door:"Starting a Business" },
+  { t:"SBA Loan", d:"A loan made by a bank or other lender and partly guaranteed by the U.S. Small Business Administration, which makes lenders more willing to lend to small businesses. The SBA mostly doesn't lend directly.", f:"", e:"", w:"money", s:"A bank loan the government helps back up, so it's easier to get.", door:"Starting a Business" },
+  { t:"Microloan", d:"A small loan for very small or new businesses. The SBA's Microloan program offers loans up to $50,000 through nonprofit lenders.", f:"", e:"", w:"money", s:"A small loan to help a small business get going.", door:"Starting a Business" },
+  { t:"Grant", d:"Money given to a business that doesn't have to be paid back. Grants for regular for-profit businesses are limited and competitive, and offers that charge a fee to get a grant are often scams.", f:"", e:"", w:"money", s:"Free money you don't pay back, but it's hard to get.", door:"Starting a Business" },
+  { t:"Traction", d:"Evidence that a business is working, like paying customers, growing sales, repeat buyers or signed contracts. Investors look for it first.", f:"", e:"Example: 300 paying subscribers, growing 15% a month.", w:"investor", s:"Proof your business is catching on.", door:"Starting a Business" },
+  { t:"Angel Investor", d:"A person who invests their own money in an early-stage business, usually in exchange for a share of ownership.", f:"", e:"", w:"investor", s:"A person who gives a new business money in return for owning a piece of it.", door:"Starting a Business" },
+  { t:"Venture Capital (VC)", d:"Investment firms that pool money from others and invest it in young companies they think can grow very big, very fast, in exchange for ownership.", f:"", e:"", w:"investor", s:"Big investment firms that fund startups that could grow huge.", door:"Starting a Business" },
+  { t:"Pre-Seed and Seed Round", d:"The earliest rounds of outside investment. Pre-seed money often helps build the first version; seed money helps find customers and prove the business works.", f:"", e:"", w:"investor", s:"The first money investors put into a brand-new company.", door:"Starting a Business" },
+  { t:"Series A, B and C", d:"Later rounds of investment, each usually larger. Series A helps grow a business that's working, Series B helps it expand, and Series C and later rounds fund bigger growth.", f:"", e:"", w:"investor", s:"Bigger rounds of investor money as a company grows up.", door:"Starting a Business" },
+  { t:"Pre-Money and Post-Money Valuation", d:"Pre-money valuation is what a company is worth just before new investment. Post-money adds the new money in.", f:"Post-money = Pre-money + Investment; Investor's ownership = Investment ÷ Post-money", e:"Example: $4 million pre-money + $1 million invested = $5 million post-money, so the investor owns 20%.", w:"investor", s:"What the company is worth before and after investors add their money.", door:"Starting a Business" },
+  { t:"Dilution", d:"When a company issues new shares, each existing owner's percentage of ownership gets smaller, even if the value of their share may grow.", f:"New ownership % = Old ownership % × (1 − New investor's %)", e:"Example: a founder owns 100%, sells 20% to an investor, and now owns 80%.", w:"investor", s:"Your slice of the pie gets smaller when new people get slices.", door:"Starting a Business" },
+  { t:"Cap Table", d:"Short for capitalization table: a list of who owns what in a company, including founders, investors and employee stock options.", f:"", e:"", w:"investor", s:"A chart of who owns which piece of the company.", door:"Starting a Business" },
+  { t:"SAFE (Simple Agreement for Future Equity)", d:"An agreement where an investor gives money now in exchange for ownership later, usually when the company raises a priced round. It often has a valuation cap or a discount, and it's not a loan.", f:"", e:"", w:"investor", s:"Investor money now, in exchange for a piece of the company later.", door:"Starting a Business" },
+  { t:"Rewards vs. Equity Crowdfunding", d:"Rewards crowdfunding raises money from many backers who get a product or perk, not ownership. Equity crowdfunding sells small ownership stakes to many investors and is regulated by the SEC under Regulation Crowdfunding through registered online portals.", f:"", e:"", w:"investor", s:"Lots of people chip in, either for a reward or for a tiny piece of the company.", door:"Starting a Business" },
+  { t:"Pitch Deck", d:"A short slide presentation that explains a business to investors: the problem, the solution, the market, the business model, traction, the team, the financials and how much money you're asking for. Many run about 10 to 15 slides.", f:"", e:"", w:"investor", s:"A slideshow that tells investors why your business is worth backing.", door:"Starting a Business" },
+  { t:"Franchisor and Franchisee", d:"The franchisor owns the brand and the system. The franchisee pays to open and run a location using that brand and system, following the franchisor's rules.", f:"", e:"", w:"coach", s:"One company owns the brand; you pay to run your own shop under it.", door:"Starting a Business" },
+  { t:"Franchise Fee and Royalty", d:"The franchise fee is the upfront payment to join a franchise. The royalty is an ongoing payment, usually a percentage of sales. Many franchises also charge a marketing fund fee.", f:"Royalty = Gross sales × Royalty %", e:"Example: $500,000 of yearly sales × 6% royalty = $30,000 a year.", w:"money", s:"Money you pay to start a franchise, then a slice of sales you keep paying.", door:"Starting a Business" },
+  { t:"FDD (Franchise Disclosure Document)", d:"A disclosure document the FTC requires franchisors to give buyers at least 14 calendar days before signing or paying. It has 23 items, including Item 7 (estimated startup cost), Item 19 (financial performance, if the franchisor chooses to share it) and Item 20 (lists of current and former owners).", f:"", e:"", w:"coach", s:"The big rulebook and fact sheet you must get before buying a franchise.", door:"Starting a Business" }
 ];
-const DOORS = ["Economics","Money Basics","Profit & Margins","Cash","Valuation & Exits","Growth","Operations","Personal Finance"];
+const DOORS = ["Economics","Money Basics","Profit & Margins","Cash","Valuation & Exits","Growth","Operations","Personal Finance","Starting a Business"];
 
 // ===================== STATE =====================
 const S = {
@@ -741,14 +842,20 @@ const S = {
     ceo:{g:"m",p:"bigpicture"}, cfo:{g:"f",p:"numbers"}, coo:{g:"m",p:"steady"},
     growth:{g:"f",p:"bold"}, exit:{g:"m",p:"steady"}, pfa:{g:"m",p:"numbers"}
   },
-  picked: { corporate:["ceo","cfo","coo"], mainstreet:["growth","exit","pfa"] },
-  briefRole: { corporate:"cfo", mainstreet:"exit" },
+  picked: { corporate:["ceo","cfo","coo"], mainstreet:["growth","exit","pfa"], startup:["coach","money","investor"] },
+  briefRole: { corporate:"cfo", mainstreet:"exit", startup:"coach" },
   cat: 0,
   // session
   mode: null, topic:"", category:"", title:"", seats:[], history:[], rounds:0, busy:false, presenter:null,
   screens:[], sIdx:0, started:false, beats:[], token:0, extraTerms:{}
 };
 function savePref(){ store.set("br_pref", JSON.stringify(S.pref)); }
+// Seats added later (the Startup Table) get default voices and personalities for people who saved settings before
+Object.entries({ coach:{g:"f",p:"bold"}, money:{g:"m",p:"numbers"}, investor:{g:"m",p:"steady"} }).forEach(([k, v]) => { if (!S.pref[k]) S.pref[k] = v; });
+if (!TABLE_NAME[S.table]) S.table = "corporate";
+function paintTableBtns(){
+  $("tCorp").classList.toggle("on", S.table === "corporate"); $("tMain").classList.toggle("on", S.table === "mainstreet"); $("tStart").classList.toggle("on", S.table === "startup");
+}
 
 // ===================== SETUP UI =====================
 S.len = store.get("br_len", "standard");
@@ -763,13 +870,14 @@ $("lvStarter").onclick = () => setLevel("starter");
 $("lvExec").onclick = () => setLevel("executive");
 
 function setTable(t){
-  S.table = t === "mainstreet" ? "mainstreet" : "corporate"; store.set("br_table", S.table);
-  $("tCorp").classList.toggle("on", S.table === "corporate"); $("tMain").classList.toggle("on", S.table === "mainstreet");
+  S.table = TABLE_NAME[t] ? t : "corporate"; store.set("br_table", S.table);
+  paintTableBtns();
   S.cat = 0;
   if (S.room) paintStep3();
 }
 $("tCorp").onclick = () => setTable("corporate");
 $("tMain").onclick = () => setTable("mainstreet");
+$("tStart").onclick = () => setTable("startup");
 document.querySelectorAll(".rcard").forEach(b => b.onclick = () => setRoom(b.dataset.room));
 function setRoom(r){
   S.room = r;
@@ -778,17 +886,26 @@ function setRoom(r){
   paintStep3();
   setTimeout(() => $("step3").scrollIntoView({ behavior:"smooth", block:"start" }), 60);
 }
-const PICS = { "ceo-m":"board1.png", "ceo-f":"board2.png", "cfo-m":"board3.png", "cfo-f":"board4.png", "coo-m":"board5.png", "coo-f":"board6.png", "growth-m":"board7.png", "growth-f":"board8.png", "exit-m":"board9.png", "exit-f":"board10.png", "pfa-m":"board11.png", "pfa-f":"board12.png" };
+const PICS = { "ceo-m":"board1.png", "ceo-f":"board2.png", "cfo-m":"board3.png", "cfo-f":"board4.png", "coo-m":"board5.png", "coo-f":"board6.png", "growth-m":"board7.png", "growth-f":"board8.png", "exit-m":"board9.png", "exit-f":"board10.png", "pfa-m":"board11.png", "pfa-f":"board12.png",
+  "coach-m":"board16.png", "coach-f":"board17.png", "money-m":"board18.png", "money-f":"board19.png", "investor-m":"board20.png", "investor-f":"board21.png" };
+// Until the Startup Table pictures (board15-board21) are uploaded, show a stand-in picture instead of a broken image
+const PIC_STANDIN = { "board15.png":"board14.png", "board16.png":"board7.png", "board17.png":"board8.png", "board18.png":"board3.png", "board19.png":"board4.png", "board20.png":"board1.png", "board21.png":"board2.png" };
+window.addEventListener("error", e => {
+  const el = e.target;
+  if (!el || el.tagName !== "IMG" || el.dataset.standin) return;
+  const file = (el.getAttribute("src") || "").split("/").pop();
+  if (PIC_STANDIN[file]) { el.dataset.standin = "1"; el.src = PIC_STANDIN[file]; }
+}, true);
 const pic = (role, g) => PICS[`${role}-${g === "f" ? "f" : "m"}`];
 
 function paintStep3(){
   const r = S.room, t = S.table;
-  $("mainNote").classList.toggle("hide", t !== "mainstreet");
+  $("mainNote").classList.toggle("hide", !TABLE_NOTE[t]); $("mainNote").innerHTML = TABLE_NOTE[t] || "";
   $("seatWrap").classList.toggle("hide", r === "glossary");
   $("topicWrap").classList.toggle("hide", !(r === "briefing" || r === "meeting"));
   $("askWrap").classList.toggle("hide", r !== "ask");
   $("glossWrap").classList.toggle("hide", r !== "glossary");
-  const tname = t === "corporate" ? "Corporate Table" : "Main Street Table";
+  const tname = TABLE_NAME[t];
   if (r === "briefing") { $("s3title").textContent = "Pick your presenter and topic"; $("s3sub").textContent = `${tname}: tap one executive to present. Choose a voice (man or woman) and a personality.`; $("startBtn").textContent = "Start ▶"; }
   if (r === "meeting") { $("s3title").textContent = "Seat the meeting and pick a topic"; $("s3sub").textContent = `${tname}: seat two or all three executives. Choose each one's voice and personality.`; $("startBtn").textContent = "Start ▶"; }
   if (r === "ask") { $("s3title").textContent = "Ask the Room"; $("s3sub").textContent = `${tname}: the right executive takes your question. Set each voice and personality first if you like.`; }
@@ -843,15 +960,37 @@ function paintSeats(){
 function paintTopics(){
   const list = TOPICS[S.table];
   if (S.cat >= list.length) S.cat = 0;
-  $("cats").innerHTML = list.map((x, i) => `<button class="chip ${i === S.cat ? "on" : ""}" data-i="${i}" type="button">${esc(x.c)}</button>`).join("");
+  $("cats").innerHTML = list.map((x, i) => `<button class="chip ${i === S.cat ? "on" : ""}" data-i="${i}" type="button">${x.pitch ? "🎯 " : ""}${esc(x.c)}</button>`).join("");
   $("cats").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.cat = +b.dataset.i; paintTopics(); });
-  $("qs").innerHTML = list[S.cat].q.map(q => `<button class="qchip" type="button">${esc(q)}</button>`).join("");
-  $("qs").querySelectorAll(".qchip").forEach(b => b.onclick = () => begin(b.textContent, list[S.cat].c));
+  const cur = list[S.cat];
+  if (cur.pitch) {
+    $("qs").innerHTML = `<div class="note" style="margin:0 0 6px">🎯 <b>Pitch Practice</b> always runs as a meeting, with The Investor at the table.</div>
+      <div class="pitchbox">
+        <button type="button" id="pitchA"><b>🛠️ A. How to Build One</b><small>The table walks you through every slide of an investor pitch deck, using your idea. You leave with a slide-by-slide outline and a prompt to build the slides in your favorite AI or design tool.</small></button>
+        <button type="button" id="pitchB"><b>📎 B. Run It By Us</b><small>Upload your pitch deck as a PDF. The table reviews it slide by slide, then you pitch it live and they grill you. You leave with a Deck Review Scorecard and a readiness score.</small></button>
+      </div>`;
+    $("pitchA").onclick = () => begin(PITCH_A, "Pitch Practice", { pitch:"build" });
+    $("pitchB").onclick = pitchReviewStart;
+    return;
+  }
+  $("qs").innerHTML = (cur.r ? `<div class="note" style="margin:0 0 6px">🧾 Close this meeting to get your <b>${esc(cur.r)}</b>.</div>` : "") + cur.q.map(q => `<button class="qchip" type="button">${esc(q)}</button>`).join("");
+  $("qs").querySelectorAll(".qchip").forEach(b => b.onclick = () => begin(b.textContent, cur.c));
+}
+// Pitch Practice B: needs their deck. If it's not attached yet, open the review box and ask for it.
+function pitchReviewStart(){
+  if (S.doc) return begin(PITCH_B, "Pitch Practice", { review:true, pitch:"review" });
+  S.pitchPending = true;
+  $("briefBox").open = true;
+  $("rvHelp").innerHTML = "🎯 <b>Pitch Practice: Run It By Us.</b> Attach your pitch deck as a PDF (about 20–30 slides, under 3 MB), then press <b>Review it</b>. Saved as PowerPoint or Google Slides? Use File, then Download or Save as PDF.";
+  $("rvNote").value = PITCH_B;
+  $("sRv").className = "status"; $("sRv").textContent = "📎 Waiting for your pitch deck.";
+  setTimeout(() => $("reviewBox").scrollIntoView({ behavior:"smooth", block:"center" }), 60);
 }
 $("startBtn").onclick = () => {
   const own = $("ownTopic").value.trim();
   const list = TOPICS[S.table];
   if (own) return begin(own, "Choose Your Own Topic");
+  if (list[S.cat].pitch) return begin(PITCH_A, "Pitch Practice", { pitch:"build" });
   begin(list[S.cat].q[0], list[S.cat].c);
 };
 $("ownTopic").addEventListener("keydown", e => { if (e.key === "Enter") $("startBtn").click(); });
@@ -902,7 +1041,7 @@ function bring(term){
   if (!x) return;
   const role = ROLES[x.w] ? x.w : "cfo";
   S.table = ROLES[role].table; store.set("br_table", S.table);
-  $("tCorp").classList.toggle("on", S.table === "corporate"); $("tMain").classList.toggle("on", S.table === "mainstreet");
+  paintTableBtns();
   S.briefRole[S.table] = role;
   S.room = "briefing";
   begin(`Explain "${x.t}": what it means, how it's calculated, and why executives watch it`, "The Executive Glossary", { title: x.t });
@@ -945,18 +1084,38 @@ const BRIEF_Q = {
     { k:"life", q:"Life stage", t:"one", o:["Just starting out","Building (30s–40s)","Peak earning years","Near retirement","Retired"] },
     { k:"money", q:"Money goals", t:"many", o:["Build an emergency fund","Pay off debt","Buy a home","Save for retirement","Kids' college","Start investing","Pay myself a steady salary"] },
     { k:"accounts", q:"Retirement savings so far", t:"one", o:["None yet","401(k) at work","IRA","Solo 401(k) / SEP IRA","Not sure"] }
+  ],
+  startup: [
+    { sec:"Your idea" },
+    { k:"idea", q:"What's your business idea?", t:"text", ex:"Example: a mobile dog-grooming van, a home bakery, an app for tutors" },
+    { k:"stage", q:"Where are you right now?", t:"one", o:["Just an idea","Planning it out","Already started (under a year)","Side hustle I want to grow","Student / just curious"] },
+    { k:"industry", q:"Type of business", t:"select", o:["Food & Beverage","Retail / Shop","Online store","Services for homes (cleaning, lawn, repair)","Personal services (beauty, fitness, pets)","Trades (HVAC, plumbing, electrical)","Professional services (consulting, design, bookkeeping)","Childcare / Tutoring / Education","Health & Wellness","Software / App","Creative (photo, video, music, crafts)","Events & Entertainment","Transportation / Delivery","Franchise","Other"] },
+    { k:"sellto", q:"Who will you sell to?", t:"one", o:["Consumers (B2C)","Businesses (B2B)","Both"] },
+    { sec:"Getting set up" },
+    { k:"where", q:"Where will you operate?", t:"many", o:["From home","Online","Storefront / office","Mobile (I go to customers)","Not sure yet"] },
+    { k:"state", q:"Your state", t:"select", o:["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","District of Columbia","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Outside the U.S."] },
+    { k:"team", q:"Going it alone?", t:"one", o:["Just me","With a partner","With a small team"] },
+    { sec:"Money and goals" },
+    { k:"budget", q:"Rough starting budget", t:"one", o:["Under $5K","$5K–$25K","$25K–$100K","Over $100K","Not sure"] },
+    { k:"funding", q:"How you might pay for it", t:"many", o:["My own savings","Friends & family","Bank or SBA loan","Investors","Crowdfunding","Not sure yet"] },
+    { k:"goals", q:"Your goals", t:"many", o:["Side income","Replace my job income","Build something big","Raise investor money","Buy a franchise","Learn the basics"] }
   ]
 };
-const BR = { corporate:{}, mainstreet:{} };
+const BR = { corporate:{}, mainstreet:{}, startup:{} };
 function paintBrief(){
   const t = S.table, A = BR[t];
   $("briefFields").innerHTML = BRIEF_Q[t].map(f => {
     if (f.sec) return `<div class="bsec">${esc(f.sec)}${f.note ? ` <small style="color:var(--muted);text-transform:none;letter-spacing:0;font-weight:600">· ${esc(f.note)}</small>` : ""}</div>`;
     if (f.t === "select") return `<div class="bq"><label for="bf_${f.k}">${esc(f.q)}</label><select id="bf_${f.k}" data-k="${f.k}"><option value="">Choose…</option>${f.o.map(o => `<option ${A[f.k] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`;
+    if (f.t === "text") return `<div class="bq"><label for="bf_${f.k}">${esc(f.q)}</label>${f.ex ? `<div class="note" style="margin:0 0 4px">${esc(f.ex)}</div>` : ""}<div class="own"><input id="bf_${f.k}" data-k="${f.k}" class="btext" maxlength="300" autocomplete="off" value="${esc(A[f.k] || "")}"><button class="mic" id="mic_${f.k}" type="button" title="Talk">🎤</button></div></div>`;
     const cur = A[f.k] || (f.t === "many" ? [] : "");
     return `<div class="bq"><label>${esc(f.q)}${f.t === "many" ? " <small>(pick any)</small>" : ""}</label><div class="mini">${f.o.map(o => `<button class="chip ${f.t === "many" ? (cur.includes(o) ? "on" : "") : (cur === o ? "on" : "")}" data-k="${f.k}" data-t="${f.t}" data-v="${esc(o)}" type="button">${esc(o)}</button>`).join("")}</div></div>`;
   }).join("");
   $("briefFields").querySelectorAll("select").forEach(el => el.onchange = () => { A[el.dataset.k] = el.value; briefTag(); });
+  $("briefFields").querySelectorAll(".btext").forEach(el => {
+    el.addEventListener("input", () => { A[el.dataset.k] = el.value; briefTag(); });
+    const mic = $("mic_" + el.dataset.k); if (mic && typeof wireMic === "function") wireMic(mic.id, el.id, () => { A[el.dataset.k] = el.value; briefTag(); });
+  });
   $("briefFields").querySelectorAll(".chip").forEach(b => b.onclick = () => {
     const k = b.dataset.k, v = b.dataset.v;
     if (b.dataset.t === "many") { const L = A[k] || (A[k] = []); L.includes(v) ? L.splice(L.indexOf(v), 1) : L.push(v); }
@@ -1047,6 +1206,7 @@ $("rvGo").onclick = () => {
   const note = $("rvNote").value.trim();
   const topic = note || ("Please review " + (S.doc.name === "Pasted text" ? "what I pasted" : "“" + S.doc.name + "”"));
   if (S.room === "meeting" && S.picked[S.table].length < 2) S.picked[S.table] = SEATS[S.table].slice();
+  if (S.pitchPending && S.table === "startup") { S.pitchPending = false; return begin(note || PITCH_B, "Pitch Practice", { review:true, pitch:"review" }); }
   begin(topic, "Review", { review:true });
 };
 
@@ -1080,11 +1240,19 @@ function takeNotes(j){ if (j && j.doc_notes) S.docNotes = j.doc_notes; }
 async function begin(topic, category, opt){
   opt = opt || {};
   blessVoice();
+  const pitch = S.table === "startup" && (opt.pitch === "build" || opt.pitch === "review") ? opt.pitch : "";
+  if (pitch) {
+    S.room = "meeting";
+    document.querySelectorAll(".rcard").forEach(b => b.classList.toggle("on", b.dataset.room === "meeting"));
+    if (!S.picked.startup.includes("investor")) S.picked.startup.push("investor");
+    S.picked.startup.sort((a, b) => SEATS.startup.indexOf(a) - SEATS.startup.indexOf(b));
+  }
+  if (S.table !== "startup" || !pitch) S.pitchPending = false;
   const room = S.room;
   S.returnRoom = room;
   S.token++; stopVoice();
   const review = !!opt.review;
-  Object.assign(S, { mode: room === "glossary" ? "briefing" : room, topic, category, history:[], rounds:0, screens:[], sIdx:0, started:false, presenter:null, title: opt.title || "", docNotes:"", clarify:null, lastRole:null, votes:[], takeaway:null, review, notes:[], hl:null, meetPaused:false, closed:false, pre:null, maxRounds: S.len === "double" ? 8 : 4, docName: review && S.doc ? S.doc.name : "" });
+  Object.assign(S, { mode: room === "glossary" ? "briefing" : room, topic, category, history:[], rounds:0, screens:[], sIdx:0, started:false, presenter:null, title: opt.title || "", docNotes:"", clarify:null, lastRole:null, votes:[], takeaway:null, review, notes:[], hl:null, meetPaused:false, closed:false, pre:null, maxRounds: S.len === "double" ? 8 : pitch === "build" ? 5 : 4, docName: review && S.doc ? S.doc.name : "", pitch });
   const statusEl = review ? $("sRv") : room === "ask" ? $("sAsk") : room === "glossary" ? $("sGloss") : $("s3");
   statusEl.className = "status"; statusEl.textContent = "⏳ Getting the room ready…";
   showRoom();
@@ -1096,7 +1264,7 @@ async function begin(topic, category, opt){
     paintAgenda(kindLabel, "", topic);
     think(review ? "The board is reading what you shared…" : "Mr. Paul is calling the meeting to order…");
     try {
-      const j = await post("/api/boardroom", Object.assign({ part:"meeting", step:"open", table:S.table, level:S.level, topic, category, seats:S.seats }, ctx(review)), 120000);
+      const j = await post("/api/boardroom", Object.assign({ part:"meeting", step:"open", table:S.table, level:S.level, topic, category, seats:S.seats, pitch:S.pitch }, ctx(review)), 120000);
       if (j.ok === false) return backToSetup(statusEl, "🧑‍⚖️ Mr. Paul: " + (j.decline || "Let's keep this one about business or money. Try another topic!"));
       takeNotes(j);
       S.title = j.title || topic;
@@ -1145,13 +1313,13 @@ function showRoom(){
   $("jump").classList.remove("hide"); jumpMode = "question"; jumpTarget = ""; lastPrompts = []; defOpen = false; defShown = ""; wallTab = "chart"; $("defPanel").classList.add("hide"); $("notesBoard").classList.add("hide"); $("screen").classList.remove("hide"); $("noteCount").textContent = ""; setJump(false, [], null);
   const bt = briefText();
   $("briefCard").classList.toggle("hide", !bt && !S.docName);
-  $("briefCard").innerHTML = (bt ? `📋 Using your company brief` : "") + (S.docName ? `${bt ? " · " : ""}📎 Reviewing: ${esc(S.docName)}` : "");
+  $("briefCard").innerHTML = (bt ? (S.table === "startup" ? `📋 Using your background` : `📋 Using your company brief`) : "") + (S.docName ? `${bt ? " · " : ""}📎 Reviewing: ${esc(S.docName)}` : "");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function showSetup(){
   S.token++; stopVoice(); think(false);
   $("room").classList.add("hide"); $("setup").classList.remove("hide"); $("stopBtn").classList.add("hide");
-  if (S.returnRoom) { S.room = S.returnRoom; document.querySelectorAll(".rcard").forEach(b => b.classList.toggle("on", b.dataset.room === S.room)); $("tCorp").classList.toggle("on", S.table === "corporate"); $("tMain").classList.toggle("on", S.table === "mainstreet"); paintStep3(); }
+  if (S.returnRoom) { S.room = S.returnRoom; document.querySelectorAll(".rcard").forEach(b => b.classList.toggle("on", b.dataset.room === S.room)); paintTableBtns(); paintStep3(); }
 }
 $("stopBtn").onclick = () => { showSetup(); window.scrollTo({ top:0, behavior:"smooth" }); };
 
@@ -1160,7 +1328,7 @@ function paintAgenda(kind, title, q){
   $("agTitle").textContent = title || "…";
   $("agQ").textContent = q || "";
   const lv = S.level === "starter" ? "🌱 Starter" : "🎓 Executive";
-  $("agBadges").innerHTML = `<span class="badge">${S.table === "corporate" ? "🏢 Corporate Table" : "🏪 Main Street Table"}</span><span class="badge">${lv}</span>`;
+  $("agBadges").innerHTML = `<span class="badge">${TABLE_ICON[S.table]} ${TABLE_NAME[S.table]}</span>${S.pitch ? `<span class="badge">🎯 Pitch Practice ${S.pitch === "build" ? "A" : "B"}</span>` : ""}<span class="badge">${lv}</span>`;
 }
 const MRPAUL = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" class="mpr-svg" aria-hidden="true"><defs><linearGradient id="mpr-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d2bb"></stop><stop offset="1" stop-color="#eebc9f"></stop></linearGradient><linearGradient id="mpr-coat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#e6ecf2"></stop></linearGradient><linearGradient id="mpr-lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8dde0" stop-opacity=".45"></stop><stop offset="1" stop-color="#aeb6bc" stop-opacity=".3"></stop></linearGradient><linearGradient id="mpr-glens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff"></stop><stop offset=".6" stop-color="#a9d8f2"></stop><stop offset="1" stop-color="#7fbfe3"></stop></linearGradient></defs><path d="M34 380 C38 316 74 288 120 280 L160 300 L200 280 C246 288 282 316 286 380 Z" fill="#1f3157" stroke="#0c1424" stroke-width="3"></path><path d="M126 282 L160 300 L194 282 L184 380 L136 380 Z" fill="#f8fafc"></path><path d="M120 280 L160 300 L148 330 L140 380 L112 380 Z" fill="#26395f" stroke="#0c1424" stroke-width="2.5"></path><path d="M200 280 L160 300 L172 330 L180 380 L208 380 Z" fill="#26395f" stroke="#0c1424" stroke-width="2.5"></path><path d="M150 300 L170 300 L166 312 L174 366 L160 380 L146 366 L154 312 Z" fill="#b3263a" stroke="#6d1422" stroke-width="2"></path><path d="M206 318 L226 316 L224 324 L208 326 Z" fill="#e8c478"></path><rect x="66" y="336" width="58" height="22" rx="4" fill="#e8c478"></rect><text x="95" y="351.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1405">Chair</text><!-- neck --><path d="M134 240 L136 290 Q160 304 184 290 L186 240 Z" fill="#e8b294"></path><!-- side hair (behind head), soft and fluffy --><g fill="#dedad2"><ellipse cx="82" cy="130" rx="14" ry="22"></ellipse><ellipse cx="78" cy="152" rx="18" ry="30"></ellipse><ellipse cx="76" cy="182" rx="14" ry="24"></ellipse><ellipse cx="88" cy="206" rx="12" ry="16"></ellipse><ellipse cx="238" cy="130" rx="14" ry="22"></ellipse><ellipse cx="242" cy="152" rx="18" ry="30"></ellipse><ellipse cx="244" cy="182" rx="14" ry="24"></ellipse><ellipse cx="232" cy="206" rx="12" ry="16"></ellipse></g><g stroke="#c2bdb3" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M70 132 C64 150 64 170 70 190"></path><path d="M78 140 C74 160 74 184 82 206"></path><path d="M66 124 C62 118 60 112 61 106"></path><path d="M250 132 C256 150 256 170 250 190"></path><path d="M242 140 C246 160 246 184 238 206"></path><path d="M254 124 C258 118 260 112 259 106"></path></g><!-- ears --><ellipse cx="82" cy="168" rx="13" ry="20" fill="#eab597"></ellipse><ellipse cx="238" cy="168" rx="13" ry="20" fill="#eab597"></ellipse><path d="M84 158 Q78 168 85 178" stroke="#cf957a" stroke-width="2.5" fill="none" stroke-linecap="round"></path><path d="M236 158 Q242 168 235 178" stroke="#cf957a" stroke-width="2.5" fill="none" stroke-linecap="round"></path><!-- head --><path d="M160 42 C216 42 240 86 240 142 C240 210 214 254 160 254 C106 254 80 210 80 142 C80 86 104 42 160 42 Z" fill="url(#mpr-skin)"></path><!-- thinning hair on top --><path d="M90 118 C88 74 116 46 160 44 C204 46 232 74 230 118 C222 96 206 82 186 80 C176 70 146 70 134 80 C114 82 98 96 90 118 Z" fill="#d6d1c8"></path><g stroke="#b3ada2" stroke-width="2" fill="none" stroke-linecap="round"><path d="M110 84 C122 62 140 52 160 50"></path><path d="M122 78 C134 62 150 56 166 56"></path><path d="M210 84 C198 62 180 52 160 50"></path><path d="M198 78 C186 62 170 56 154 58"></path><path d="M96 106 C100 90 108 80 120 72"></path><path d="M224 106 C220 90 212 80 200 72"></path><path d="M146 72 C150 64 158 60 166 62"></path><path d="M160 70 C164 62 172 58 180 60"></path></g><ellipse cx="160" cy="58" rx="22" ry="7" fill="#fff" opacity=".22"></ellipse><g><path d="M108 136 Q126 126 146 132" stroke="#8c847a" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M174 132 Q194 126 212 136" stroke="#8c847a" stroke-width="5" fill="none" stroke-linecap="round"></path></g><!-- eyes --><ellipse cx="128" cy="158" rx="10" ry="7.5" fill="#fff"></ellipse><ellipse cx="192" cy="158" rx="10" ry="7.5" fill="#fff"></ellipse><circle cx="129" cy="158" r="5.5" fill="#7d9277"></circle><circle cx="193" cy="158" r="5.5" fill="#7d9277"></circle><circle cx="129" cy="158" r="2.6" fill="#22262b"></circle><circle cx="193" cy="158" r="2.6" fill="#22262b"></circle><circle cx="131" cy="156" r="1.4" fill="#fff"></circle><circle cx="195" cy="156" r="1.4" fill="#fff"></circle><!-- smile crinkles --><path d="M112 164 Q118 170 126 168" stroke="#d29c80" stroke-width="2" fill="none" stroke-linecap="round"></path><path d="M208 164 Q202 170 194 168" stroke="#d29c80" stroke-width="2" fill="none" stroke-linecap="round"></path><!-- glasses: dark grey translucent rectangular frames --><rect x="100" y="138" width="56" height="40" rx="8" fill="url(#mpr-lens)" stroke="#555b63" stroke-width="6"></rect><rect x="164" y="138" width="56" height="40" rx="8" fill="url(#mpr-lens)" stroke="#555b63" stroke-width="6"></rect><path d="M156 152 Q160 148 164 152" stroke="#555b63" stroke-width="5" fill="none"></path><path d="M100 148 L84 146" stroke="#555b63" stroke-width="5" stroke-linecap="round"></path><path d="M220 148 L236 146" stroke="#555b63" stroke-width="5" stroke-linecap="round"></path><circle cx="104" cy="142" r="2" fill="#9aa1a9"></circle><circle cx="216" cy="142" r="2" fill="#9aa1a9"></circle><!-- nose --><path d="M160 168 C156 186 150 196 152 202 C156 208 166 208 170 202" stroke="#cf957a" stroke-width="3.5" fill="none" stroke-linecap="round"></path><!-- rosy cheeks --><ellipse cx="114" cy="200" rx="15" ry="9" fill="#f29a8a" opacity=".45"></ellipse><ellipse cx="206" cy="200" rx="15" ry="9" fill="#f29a8a" opacity=".45"></ellipse><!-- light stubble around mouth and chin --><path d="M122 212 C128 244 192 244 198 212 C198 234 184 252 160 252 C136 252 122 234 122 212 Z" fill="#c9b6a6" opacity=".22"></path><g><path d="M136 220 Q160 236 184 220" stroke="#b5635a" stroke-width="4.5" fill="none" stroke-linecap="round"></path><path d="M132 218 Q134 222 137 221" stroke="#b5635a" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M188 218 Q186 222 183 221" stroke="#b5635a" stroke-width="3" fill="none" stroke-linecap="round"></path></g></svg></svg>`;
 function paintPeople(roles, withChair){
@@ -1426,7 +1594,7 @@ function paintDefs(){
 function hasNumbers(sc){ return ["bars", "waterfall", "trend"].includes(sc.kind) ? true : sc.kind === "formula" ? (sc.example || []).length > 0 : false; }
 
 // ----- Meeting Notes: each executive's key points as sticky notes -----
-const COLORS = { chair:"#e8c478", ceo:"#7fa8e8", cfo:"#5fc4b8", coo:"#ef8a74", growth:"#8fd18f", exit:"#b9a3ef", pfa:"#f2a65a", user:"#e8e8e8" };
+const COLORS = { chair:"#e8c478", ceo:"#7fa8e8", cfo:"#5fc4b8", coo:"#ef8a74", growth:"#8fd18f", exit:"#b9a3ef", pfa:"#f2a65a", coach:"#f28fb8", money:"#6fd3e6", investor:"#d9c25a", user:"#e8e8e8" };
 const roleColor = w => COLORS[w] || "#e8c478";
 // Backup: if the AI skipped a note, use the speaker's first sentence (short) so the board never sits empty.
 function autoNote(b){
@@ -1740,7 +1908,7 @@ async function meetingStep(step, userText){
   if (userText) { S.history.push({ who:"user", text:userText }); logRow("user", userText); paintCaption(userText.split(/\s+/).map(w => ({ w, t:null })), "user"); }
   const msgs = { close:"Mr. Paul is writing the Chair's Takeaway…", explain:"Putting that more simply…", pushback:"Someone's about to push back…", vote:"Mr. Paul is calling the vote…", interrupt:"The room heard you. One moment…", user:"The room is thinking about your point…", next:"The room is picking it back up…" };
   think(msgs[step] || "One moment…");
-  const body = Object.assign({ part:"meeting", step, table:S.table, level:S.level, topic:S.topic, category:S.category, seats:S.seats, history:S.history, userText, target:jumpTarget, interrupted, lastRole:S.lastRole, round:S.rounds + 1, maxRounds:S.maxRounds }, ctx(false));
+  const body = Object.assign({ part:"meeting", step, table:S.table, level:S.level, topic:S.topic, category:S.category, seats:S.seats, history:S.history, userText, target:jumpTarget, interrupted, lastRole:S.lastRole, round:S.rounds + 1, maxRounds:S.maxRounds, pitch:S.pitch }, ctx(false));
   try {
     const j = (pre && await pre) || await post("/api/boardroom", body, 120000);
     if (step === "close") {
@@ -1784,11 +1952,12 @@ function keepGoing(){
 }
 function startPrefetch(beats){
   if (S.mode !== "meeting" || S.closed || S.rounds >= S.maxRounds) return;
+  if (S.pitch === "review") return; // Pitch Practice B waits for the viewer's pitch or answer every round, so a pre-loaded round would go unused
   // History at the end of this batch = what's been said so far + the lines of this batch not yet spoken
   const spoken = S.history.length - S.batchStart;
   const full = S.history.concat(beats.slice(spoken).map(b => ({ who:b.who, text:b.text })));
   const last = [...full].reverse().find(h => h.who !== "chair" && h.who !== "user");
-  const body = Object.assign({ part:"meeting", step:"next", table:S.table, level:S.level, topic:S.topic, category:S.category, seats:S.seats, history:full, lastRole: last ? last.who : S.lastRole, round:S.rounds + 1, maxRounds:S.maxRounds }, ctx(false));
+  const body = Object.assign({ part:"meeting", step:"next", table:S.table, level:S.level, topic:S.topic, category:S.category, seats:S.seats, history:full, lastRole: last ? last.who : S.lastRole, round:S.rounds + 1, maxRounds:S.maxRounds, pitch:S.pitch }, ctx(false));
   S.pre = { histLen: full.length, promise: post("/api/boardroom", body, 120000).catch(() => null) };
 }
 function pauseMeeting(){ S.meetPaused = true; if (speaking && !paused) $("pauseBtn").click(); else setJump(!S.busy); }
@@ -1861,14 +2030,64 @@ function planHTML(p, onScreen){
     `<div style="display:flex;gap:14px;flex-wrap:wrap">${col("First 30 days", p.d30)}${col("By day 60", p.d60)}${col("By day 90", p.d90)}</div>` +
     `<p style="font-size:12px;opacity:.75;margin:6px 0 0">A learning exercise, not professional advice. Talk to a qualified advisor before big decisions.</p>`;
 }
+// Startup Table: the hands-on result from the Chair's Takeaway (report card, checklist, calculator, scorecard, outline...)
+const usd = n => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 });
+function beMath(f, p, v){ const per = p - v; if (!(per > 0) || !(f >= 0)) return null; const units = Math.ceil(f / per); return { per, units, sales: units * p }; }
+function beSentence(b, unit){
+  const m = beMath(b.fixed_costs, b.price, b.variable_cost);
+  if (!m) return "The price has to be higher than the cost of each sale, or you never break even.";
+  return `Each ${unit} leaves ${usd(m.per)} to pay the fixed costs. To break even you need about <b>${m.units.toLocaleString("en-US")} ${esc(unit)}${m.units === 1 ? "" : "s"} a month</b>, or about <b>${usd(m.sales)} in monthly sales</b>.`;
+}
+function resultHTML(r, onScreen){
+  if (!r) return "";
+  const parts = [];
+  parts.push(onScreen ? `<h4>🧾 ${esc(r.title)}</h4>` : `<h2>🧾 ${esc(r.title)}</h2>`);
+  if (r.summary) parts.push(`<p class="rsum">${esc(r.summary)}</p>`);
+  if (r.score !== null && r.score !== undefined) parts.push(onScreen
+    ? `<div class="score"><div class="ring" style="--v:${r.score}"><span>${r.score}</span></div><div><b>${esc(r.score_label || "Readiness score")}</b><br><small>out of 100</small></div></div>`
+    : `<p class="lesson">Readiness score: ${r.score} out of 100${r.score_label ? " · " + esc(r.score_label) : ""}</p>`);
+  if (r.scorecard && r.scorecard.length) parts.push(`<table>${r.scorecard.map(x => `<tr><td class="l">${esc(x.label)}</td><td class="g">${esc(x.grade)}</td><td>${esc(x.note || "")}</td></tr>`).join("")}</table>`);
+  if (r.breakeven) {
+    const b = r.breakeven, u = b.unit || "sale";
+    if (onScreen) parts.push(`<div class="note" style="margin:6px 0 0">Change any number and the math updates.${b.example ? " These starting numbers are examples." : ""}</div>
+      <div class="calc">
+        <label>Monthly fixed costs ($)<input type="number" inputmode="decimal" min="0" step="any" id="beF" value="${b.fixed_costs}"></label>
+        <label>Price per ${esc(u)} ($)<input type="number" inputmode="decimal" min="0" step="any" id="beP" value="${b.price}"></label>
+        <label>Cost per ${esc(u)} ($)<input type="number" inputmode="decimal" min="0" step="any" id="beV" value="${b.variable_cost}"></label>
+      </div>
+      <div class="beout" id="beOut">${beSentence(b, u)}</div>
+      <div class="note" style="margin:6px 0 0"><b>Break-even</b> = fixed costs ÷ (price − cost per ${esc(u)}). <b>Fixed costs</b> stay the same each month (rent, insurance). The <b>cost per ${esc(u)}</b> rises with every sale (materials, supplies).</div>`);
+    else parts.push(`<p>Monthly fixed costs: ${usd(b.fixed_costs)} · Price per ${esc(u)}: ${usd(b.price)} · Cost per ${esc(u)}: ${usd(b.variable_cost)}${b.example ? " (example numbers)" : ""}</p><p class="lesson">${beSentence(b, u)}</p><p class="soft">Break-even = fixed costs ÷ (price − cost per ${esc(u)})</p>`);
+  }
+  (r.sections || []).forEach(sec => parts.push(`<div class="rsec"><b>${esc(sec.head)}</b><ul>${sec.items.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`));
+  if (r.prompt) parts.push(onScreen
+    ? `<div class="rsec"><b>📋 Copy this prompt into your favorite AI or design tool to build the slides</b><div class="prompt" id="pPrompt">${esc(r.prompt)}</div><button class="act" id="pCopy" type="button" style="margin-top:6px">📋 Copy the prompt</button></div>`
+    : `<h3>Prompt for building your slides</h3><div class="box">${esc(r.prompt)}</div>`);
+  parts.push(`<p style="font-size:12px;opacity:.75;margin:8px 0 0">General education, not legal, tax, investment or financial advice. Confirm state rules with your state's official business site and SBA.gov.</p>`);
+  return onScreen ? `<div class="res">${parts.join("")}</div>` : parts.join("");
+}
+function wireResult(r){
+  if (!r) return;
+  if (r.breakeven && $("beF")) {
+    const u = r.breakeven.unit || "sale";
+    const upd = () => { $("beOut").innerHTML = beSentence({ fixed_costs: parseFloat($("beF").value) || 0, price: parseFloat($("beP").value) || 0, variable_cost: parseFloat($("beV").value) || 0 }, u); };
+    ["beF", "beP", "beV"].forEach(id => $(id).addEventListener("input", upd));
+  }
+  if (r.prompt && $("pCopy")) $("pCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(r.prompt); $("pCopy").textContent = "✓ Copied"; }
+    catch(e) { const rg = document.createRange(); rg.selectNodeContents($("pPrompt")); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); $("pCopy").textContent = "Selected: press Copy"; }
+  };
+}
 function showAdjourn(j){
   const A = $("adjourn");
   A.innerHTML = `<h3>🔨 Meeting adjourned</h3><div class="note" style="margin:0">Chair's Takeaway</div>
     <ul>${(j.landed || []).map(l => `<li><b>${esc(ROLES[l.role] ? ROLES[l.role].name : "")}:</b> ${esc(l.view)}</li>`).join("")}</ul>
     <div class="lesson">💡 ${esc(j.lesson || "")}</div>
+    ${resultHTML(j.result, true)}
     ${planHTML(j.plan, true)}
     <div class="acts"><button class="act gold" id="adDl" type="button">⬇ Download meeting notes</button><button class="act" id="adMore" type="button">➕ Reopen and keep going</button><button class="act" id="adNew" type="button">↺ New meeting</button><button class="act" id="adBrief" type="button">🎤 Get a briefing on this</button></div>`;
   A.classList.remove("hide");
+  wireResult(j.result);
   $("adDl").onclick = downloadNotes;
   $("adNew").onclick = () => showSetup();
   $("adMore").onclick = () => { A.classList.add("hide"); S.closed = false; keepGoing(); };
@@ -1904,7 +2123,7 @@ function downloadNotes(){
   const brief = briefText();
   const T = S.takeaway;
   let summary = "";
-  if (T) summary = `<h2>Chair's Takeaway</h2><ul>${(T.landed || []).map(l => `<li><b>${esc(ROLES[l.role] ? ROLES[l.role].name : "")}:</b> ${esc(l.view)}</li>`).join("")}</ul><p class="lesson">💡 ${esc(T.lesson || "")}</p>${planHTML(T.plan, false)}`;
+  if (T) summary = `<h2>Chair's Takeaway</h2><ul>${(T.landed || []).map(l => `<li><b>${esc(ROLES[l.role] ? ROLES[l.role].name : "")}:</b> ${esc(l.view)}</li>`).join("")}</ul><p class="lesson">💡 ${esc(T.lesson || "")}</p>${resultHTML(T.result, false)}${planHTML(T.plan, false)}`;
   else {
     const heads = S.screens.map(sc => sc && sc.title).filter(Boolean);
     summary = `<h2>Summary</h2>${S.mode === "meeting" ? `<p class="soft">This meeting wasn't formally closed, so here are the topics covered on the wall screen.</p>` : ""}<ul>${heads.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
@@ -1915,16 +2134,16 @@ function downloadNotes(){
   const notesHTML = S.notes.length ? `<h2>Meeting notes</h2>${[...new Set(S.notes.map(n => n.who))].map(w => `<p><b>${esc(nameOf(w))}</b></p><ul>${S.notes.filter(n => n.who === w).map(n => `<li>${esc(n.text)}</li>`).join("")}</ul>`).join("")}` : "";
   const transcript = S.history.map(h => `<p class="line ${h.who === "user" ? "you" : ""}"><b>${esc(nameOf(h.who))}:</b> ${esc(h.text)}</p>`).join("");
   const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Boardroom: ${esc(S.title || S.topic)}</title>
-<style>body{font-family:Georgia,'Times New Roman',serif;color:#1b1b1b;max-width:760px;margin:30px auto;padding:0 20px;line-height:1.55}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;border-bottom:2px solid #c99a3e;padding-bottom:4px;margin-top:28px}.meta{font-family:Arial,sans-serif;color:#555;font-size:14px}.box{font-family:Arial,sans-serif;background:#f7f2e8;border:1px solid #e3d5b8;border-radius:8px;padding:10px 14px;font-size:14px;white-space:pre-wrap}.lesson{font-weight:bold;background:#fff8e6;border-left:4px solid #c99a3e;padding:8px 12px}.line{margin:8px 0}.line.you b{color:#0a6b62}.soft{color:#666}dt{font-weight:bold;margin-top:8px}dd{margin:2px 0 0 0}.foot{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-top:30px;border-top:1px solid #ddd;padding-top:10px}.pb{font-family:Arial,sans-serif;background:#c99a3e;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer}@media print{.pb{display:none}}</style></head><body>
+<style>body{font-family:Georgia,'Times New Roman',serif;color:#1b1b1b;max-width:760px;margin:30px auto;padding:0 20px;line-height:1.55}h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;border-bottom:2px solid #c99a3e;padding-bottom:4px;margin-top:28px}.meta{font-family:Arial,sans-serif;color:#555;font-size:14px}.box{font-family:Arial,sans-serif;background:#f7f2e8;border:1px solid #e3d5b8;border-radius:8px;padding:10px 14px;font-size:14px;white-space:pre-wrap}.lesson{font-weight:bold;background:#fff8e6;border-left:4px solid #c99a3e;padding:8px 12px}.line{margin:8px 0}.line.you b{color:#0a6b62}.soft{color:#666}dt{font-weight:bold;margin-top:8px}dd{margin:2px 0 0 0}.foot{font-family:Arial,sans-serif;font-size:12px;color:#777;margin-top:30px;border-top:1px solid #ddd;padding-top:10px}.pb{font-family:Arial,sans-serif;background:#c99a3e;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-weight:bold;cursor:pointer}table{border-collapse:collapse;width:100%;font-family:Arial,sans-serif;font-size:14px}td{border-top:1px solid #ddd;padding:6px;vertical-align:top}td:nth-child(2){font-weight:bold;color:#9a6b12;white-space:nowrap}@media print{.pb{display:none}}</style></head><body>
 <button class="pb" onclick="window.print()">🖨️ Print / Save as PDF</button>
 <p class="meta">THE BOARDROOM · Learn...Wow! · nusparklearnwow.com</p>
 <h1>${esc(S.title || S.topic)}</h1>
-<p class="meta">${esc(kind)} · ${S.table === "corporate" ? "Corporate Table" : "Main Street Table"} · ${S.level === "starter" ? "Starter" : "Executive"} level · ${esc(when)}</p>
+<p class="meta">${esc(kind)}${S.pitch ? " · Pitch Practice " + (S.pitch === "build" ? "A: How to Build One" : "B: Run It By Us") : ""} · ${TABLE_NAME[S.table]} · ${S.level === "starter" ? "Starter" : "Executive"} level · ${esc(when)}</p>
 <p class="meta"><b>Topic:</b> ${esc(S.topic)}<br><b>At the table:</b> ${who.map(esc).join(", ")}${S.docName ? `<br><b>Reviewed:</b> ${esc(S.docName)}` : ""}</p>
-${brief ? `<h2>Company brief</h2><div class="box">${esc(brief)}</div>` : ""}
+${brief ? `<h2>${S.table === "startup" ? "Your background" : "Company brief"}</h2><div class="box">${esc(brief)}</div>` : ""}
 ${summary}${votes}${notesHTML}${termsHTML}
 <h2>Full transcript</h2>${transcript}
-<p class="foot">Example numbers in The Boardroom are made up for teaching unless they came from your own document. This was a learning discussion, not financial, legal or tax advice. For your own situation, talk with a licensed professional.</p>
+<p class="foot">Example numbers in The Boardroom are made up for teaching unless they came from your own document. This was a learning discussion, not financial, legal${S.table === "startup" ? ", tax or investment advice. Rules for licenses, taxes and hiring vary by state: confirm with your state's official business website and SBA.gov." : " or tax advice."} For your own situation, talk with a licensed professional.</p>
 </body></html>`;
   const slug = (S.title || S.topic || "meeting").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "meeting";
   const a = document.createElement("a");
